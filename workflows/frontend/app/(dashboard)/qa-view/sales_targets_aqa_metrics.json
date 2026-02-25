@@ -1,0 +1,14 @@
+{
+  "hallucinations": {
+    "count": 6112,
+    "percentage": 0.4
+  },
+  "poor_performance": {
+    "count": 4381,
+    "percentage": 0.3
+  },
+  "high_latency": {
+    "count": 237,
+    "percentage": 2.2
+  }
+}

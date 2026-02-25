@@ -1,0 +1,24 @@
+---
+title: "Escalate ticket"
+description: "Allows the agent to escalate the conversation (e.g. connect to a human agent)"
+---
+
+## Endpoint details
+
+```
+PUT https://company_name.com/escalate_ticket_endpoint
+
+Headers: Required authentication headers
+
+Response codes:
+200 OK: Ticket escalated successfully
+404 Not Found: Ticket not found
+401 Unauthorized: Invalid API key
+500 Internal Server Error: Server error
+```
+
+## Required parameters
+
+| **Parameter** | **Type** | **Required** | **Description**                                   |
+| ------------- | -------- | ------------ | ------------------------------------------------- |
+| `ticket_id`   | string   | Yes          | A unique identifier for this conversation session |

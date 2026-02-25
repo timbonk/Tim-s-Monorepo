@@ -1,0 +1,451 @@
+---
+title: "Email Agent Configuration"
+description: "Wire Salesforce Email-to-Case flows to Giga's chat REST endpoint so every Case maps to one agent session."
+---
+
+## Overview
+
+One Case equals one Giga chat session (`ticket_id = Case.Id`). Incoming and outgoing emails stay on the same Case using Salesforce threading tokens and a routing mailbox. Three flows handle the lifecycle:
+
+- Flow 1 (Case created): Initialize the chat session and send the first message.
+- Flow 2 (EmailMessage created): Forward each customer reply into the existing session, trimmed to the newest text.
+- Flow 3 (Autolaunched): Send the agent’s response back to the customer with the correct From/Reply-To and threading token.
+
+## Prerequisites
+
+- Salesforce
+  - Email-to-Case enabled with a routing address.
+  - Routing mailbox (e.g., `support@yourdomain.com`) that forwards to the Email-to-Case address.
+  - Org-Wide Email Address for the routing mailbox (enforced as the From).
+  - Flows enabled for REST invocation (for Flow 3).
+  - Access token with permission to invoke Flows via REST and to create EmailMessage records.
+- Giga
+  - Agents API base: `https://agents.gigaml.com`.
+  - Agent Template ID.
+  - API key for Agents REST (used by Apex callouts).
+- What you collect per customer/org
+  - `Case.Id` (used as `ticket_id`).
+  - Salesforce `access_token` (passed to the agent via `store_updates` on every `send-message` call).
+  - Salesforce `instance_url` (e.g., `https://yourdomain.my.salesforce.com`)
+  - Routing mailbox address and the Email-to-Case service address.
+  - Org-Wide Email Address configured for that routing mailbox.
+  - (Optional but recommended) Contact and Account IDs tied to the Case.
+- Invocable Apex present in the org
+  - `GigaSessionService` (init session)
+  - `GigaSendMessage` (send message into session)
+  - `GigaSendEmailAction` (send outbound email with threading)
+
+## Flow 1: Case Created, Initiate Chat Session and Send First Message
+
+- **Type:** Record-triggered Flow on `Case`.
+- **Trigger:** When a record is created.
+- **Optimize for:** Actions and Related Records.
+- **Purpose:** Run once per Case to open the Giga chat session and send the initial context.
+- **Steps:**
+  1. **Apex Action:** Initiating a chat session via REST API
+     - Inputs: `caseId`, `contactId` (optional), `accountId` (optional), `customerName`, `customerEmail`, `agentTemplateId`, `subject`, `description`.
+     - Calls `POST /v1/chat/rest/initiate-session` with `ticket_id = Case.Id`.
+     - Passes `salesforce_instance_url` in `initialization_values`.
+  2. **Apex Action:** Sending the first email as a chat message to the agent via REST API
+     - Inputs: `caseId = Case.Id`, `messageId = CaseNumber` (or another unique Case-level id), `emailSubject = Case.Subject`, `textBody = Case.Description`, `firstMessage = TRUE`, `accessToken`.
+     - Sends the full description as-is (no thread cleaning).
+     - **Passes `store_updates`** with `salesforce_access_token` so the agent can invoke Salesforce Flows.
+- Result: The chat session exists in Giga and has the initial user context (first email message).
+
+## Flow 2: Receive Inbound Customer Email, Send Newest Reply to Agent
+
+- **Type:** Record-triggered Flow on `EmailMessage`.
+- **Trigger:** When a record is created.
+- **Entry conditions:** `IsIncoming = TRUE`, `CaseId` is not null, and `Status != Draft` (to avoid drafts).
+- **Purpose:** Forward only the newest customer reply into the existing session as a chat message to the agent.
+- **Steps:**
+  1. **Apex Action:** Sending subsequent reply emails from customers as a chat message to the agent via REST API
+     - Inputs: `caseId = EmailMessage.CaseId`, `messageId = EmailMessage.Id` (for dedupe), `textBody = EmailMessage.TextBody`, `emailSubject/from/to`, `firstMessage = FALSE`, `accessToken`.
+     - Behavior: `extractLatestReply()` strips quoted history (`On Wed... wrote:`, Outlook headers, lines starting with `>`), so only the new text reaches the agent.
+     - **Passes `store_updates`** with `salesforce_access_token` so the agent can invoke Salesforce Flows.
+- Result: No new Case/session is created; the message is appended to the same `ticket_id` (chat session).
+
+## Flow 3: Send Agent Response Back to Salesforce to Send Outbound Email to the Customer
+
+- **Type:** Autolaunched Flow (API-invocable).
+- **Called by:** Agent/runtime via Salesforce Flow REST API.
+- **Purpose:** Email the customer with the agent’s response, ensuring proper threading.
+- **Steps:**
+  1. **Apex Action:** `GigaSendEmailAction.send`
+     - Inputs: `caseId`, `toAddress`, `subject`, `textBody` and/or `htmlBody`, optional `replyTo` (defaults to routing mailbox).
+     - Behavior:
+       - Enforces From = Org-Wide Email Address (routing mailbox).
+       - Sets Reply-To to the routing mailbox.
+       - Adds Salesforce threading token (`ref:_ORGID._CASEID:ref`) to subject/body.
+       - Relates email to Case via `setWhatId(caseId)` and saves as activity.
+- Result: Customer receives a threaded email; replies return to the same Case via Email-to-Case.
+
+## Invocable Apex Behaviors (reference)
+
+- **Initiate Session**
+  - `ticket_id = caseId`.
+  - Sends initialization values (customer name/email, subject/description, contact/account IDs, `salesforce_instance_url`).
+  - Runs once per Case create.
+- **Send Message**
+  - `ticket_id = caseId`, `message_id = EmailMessage.Id` (or Case-level id for the first message).
+  - `firstMessage = TRUE` → send body as-is.
+  - `firstMessage = FALSE` → run `extractLatestReply()` to drop quoted history and headers.
+  - **Every call includes `store_updates`** with `salesforce_access_token` so the agent can make authenticated Salesforce API calls (e.g., invoking Flow 3 to send emails).
+- **Send Email Action**
+  - Forces From = Org-Wide Email Address (routing mailbox).
+  - Reply-To defaults to routing mailbox.
+  - Adds Salesforce threading token to subject/body and relates email to the Case.
+
+## Apex reference examples (full classes)
+
+Use these as reference implementations for the three invocable actions. Replace the API key constant with your own secure storage (Named Credential or Custom Metadata).
+
+### Initiate Session
+
+```apex
+public with sharing class GigaSessionService {
+
+    public class FlowInput {
+        @InvocableVariable(required=true) public String caseId;
+        @InvocableVariable public String contactId;
+        @InvocableVariable public String accountId;
+        @InvocableVariable public String customerName;
+        @InvocableVariable public String customerEmail;
+        @InvocableVariable(required=true) public String agentTemplateId;
+        @InvocableVariable public String subject;
+        @InvocableVariable public String description;
+    }
+
+    public class FlowOutput {
+        @InvocableVariable public Boolean success;
+        @InvocableVariable public String sessionId;
+        @InvocableVariable public String errorMessage;
+    }
+
+    @InvocableMethod
+    public static List<FlowOutput> initiateGigaSession(List<FlowInput> inputs) {
+        List<FlowOutput> outputs = new List<FlowOutput>();
+
+        for (FlowInput input : inputs) {
+            FlowOutput output = new FlowOutput();
+            try {
+                Map<String, Object> initValues = new Map<String, Object>();
+                if (!String.isBlank(input.customerName))  initValues.put('customer_name', input.customerName);
+                if (!String.isBlank(input.customerEmail)) initValues.put('customer_email', input.customerEmail);
+                if (!String.isBlank(input.caseId))        initValues.put('caseId', input.caseId);
+                if (!String.isBlank(input.contactId))     initValues.put('contact_id', input.contactId);
+                if (!String.isBlank(input.accountId))     initValues.put('account_id', input.accountId);
+                if (!String.isBlank(input.subject))       initValues.put('subject', input.subject);
+                if (!String.isBlank(input.description))   initValues.put('description', input.description);
+                initValues.put('salesforce_instance_url', URL.getOrgDomainUrl().toExternalForm());
+
+                Map<String, Object> requestBody = new Map<String, Object>{
+                    'ticket_id' => input.caseId,
+                    'agent_template_id'  => input.agentTemplateId,
+                    'initialization_values' => initValues,
+                    'send_welcome_message'  => true
+                };
+
+                HttpRequest req = new HttpRequest();
+                req.setEndpoint('https://agents.gigaml.com/v1/chat/rest/initiate-session');
+                req.setMethod('POST');
+                req.setHeader('Content-Type', 'application/json');
+                req.setHeader('Accept', 'application/json');
+                req.setHeader('Authorization', 'Bearer {YOUR_API_KEY}');
+                req.setBody(JSON.serialize(requestBody));
+                req.setTimeout(120000);
+
+                HttpResponse res = new Http().send(req);
+                if (res.getStatusCode() == 200) {
+                    output.success = true;
+                    output.sessionId = input.caseId; // ticket_id is the session key
+                } else if (res.getStatusCode() == 401) {
+                    output.success = false;
+                    output.errorMessage = 'Authentication failed. Check your API key.';
+                } else {
+                    output.success = false;
+                    output.errorMessage = 'API Error (' + res.getStatusCode() + '): ' + res.getBody();
+                }
+            } catch (Exception e) {
+                output.success = false;
+                output.errorMessage = 'Exception: ' + e.getMessage();
+            }
+            outputs.add(output);
+        }
+        return outputs;
+    }
+}
+```
+
+### Send Customer Email as a Chat Message to the Initialized Chat Session
+
+```apex
+public with sharing class GigaSendMessage {
+
+    public class SendMessageInput {
+        @InvocableVariable(required=true) public String caseId;      // ticket_id
+        @InvocableVariable(required=true) public String messageId;   // EmailMessage.Id for dedupe
+        @InvocableVariable(required=true) public String accessToken; // Salesforce access token for agent callbacks
+        @InvocableVariable public String emailSubject;
+        @InvocableVariable public Boolean firstMessage;
+        @InvocableVariable public String fromAddress;
+        @InvocableVariable public String toAddress;
+        @InvocableVariable public String textBody;                   // EmailMessage.TextBody (can be blank)
+    }
+
+    public class SendMessageOutput {
+        @InvocableVariable public Boolean success;
+        @InvocableVariable public String errorMessage;
+        @InvocableVariable public String responseType;
+        @InvocableVariable public String assistantText;
+        @InvocableVariable public String assistantMessageId;
+    }
+
+    @InvocableMethod
+    public static List<SendMessageOutput> sendGigaMessage(List<SendMessageInput> inputs) {
+        List<SendMessageOutput> outputs = new List<SendMessageOutput>();
+
+        for (SendMessageInput input : inputs) {
+            SendMessageOutput output = new SendMessageOutput();
+            try {
+                Boolean isFirst = (input.firstMessage == true);
+                String rawBody = (input.textBody == null) ? '' : input.textBody;
+                String bodyToSend = isFirst ? rawBody : extractLatestReply(rawBody);
+                String formattedText = buildEmailMessage(input, bodyToSend);
+
+                Map<String, Object> content = new Map<String, Object>{
+                    'type' => 'text',
+                    'text' => formattedText
+                };
+                Map<String, Object> message = new Map<String, Object>{
+                    'message_id' => input.messageId,
+                    'role' => 'user',
+                    'content' => new List<Object>{ content }
+                };
+
+                // Pass access token via store_updates so the agent can call back to Salesforce
+                // (instance_url was set once during session initialization)
+                Map<String, Object> storeUpdates = new Map<String, Object>{
+                    'salesforce_access_token' => input.accessToken
+                };
+
+                Map<String, Object> requestBody = new Map<String, Object>{
+                    'ticket_id'     => input.caseId,
+                    'message'       => message,
+                    'store_updates' => storeUpdates
+                };
+
+                HttpRequest req = new HttpRequest();
+                req.setEndpoint('https://agents.gigaml.com/v1/chat/rest/send-message');
+                req.setMethod('POST');
+                req.setHeader('Content-Type', 'application/json');
+                req.setHeader('Accept', 'application/json');
+                req.setHeader('Authorization', 'Bearer YOUR_API_KEY');
+                req.setBody(JSON.serialize(requestBody));
+                req.setTimeout(120000);
+
+                HttpResponse res = new Http().send(req);
+                if (res.getStatusCode() == 200) {
+                    output.success = true;
+                    if (!String.isBlank(res.getBody())) {
+                        Map<String, Object> parsed =
+                            (Map<String, Object>) JSON.deserializeUntyped(res.getBody());
+                        if (parsed != null && parsed.get('response_type') != null) {
+                            output.responseType = String.valueOf(parsed.get('response_type'));
+                        }
+                        if (parsed != null && parsed.get('message') instanceof Map<String, Object>) {
+                            Map<String, Object> msg = (Map<String, Object>) parsed.get('message');
+                            if (msg.get('message_id') != null) {
+                                output.assistantMessageId = String.valueOf(msg.get('message_id'));
+                            }
+                            Object contentObj = msg.get('content');
+                            if (contentObj instanceof List<Object>) {
+                                List<Object> contentList = (List<Object>) contentObj;
+                                if (!contentList.isEmpty() && contentList[0] instanceof Map<String, Object>) {
+                                    Map<String, Object> first = (Map<String, Object>) contentList[0];
+                                    if (first.get('text') != null) {
+                                        output.assistantText = String.valueOf(first.get('text'));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else if (res.getStatusCode() == 401) {
+                    output.success = false;
+                    output.errorMessage = 'Authentication failed. Check your API key.';
+                } else if (res.getStatusCode() == 404) {
+                    output.success = false;
+                    output.errorMessage = 'Session not found for Case Id: ' + input.caseId;
+                } else if (res.getStatusCode() == 409) {
+                    output.success = false;
+                    output.errorMessage = 'Conflict (409): message already processed or session busy. ' + res.getBody();
+                } else {
+                    output.success = false;
+                    output.errorMessage = 'API Error (' + res.getStatusCode() + '): ' + res.getBody();
+                }
+            } catch (Exception e) {
+                output.success = false;
+                output.errorMessage = 'Exception: ' + e.getMessage();
+            }
+            outputs.add(output);
+        }
+        return outputs;
+    }
+
+    private static String buildEmailMessage(SendMessageInput input, String cleanedBody) {
+        List<String> lines = new List<String>();
+        if (!String.isBlank(input.emailSubject)) lines.add('Subject: ' + input.emailSubject);
+        if (!String.isBlank(input.fromAddress))  lines.add('From: ' + input.fromAddress);
+        lines.add('');
+        if (!String.isBlank(input.toAddress)) {
+            lines.add('To: ' + input.toAddress);
+            lines.add('');
+        }
+        String body = (cleanedBody == null) ? '' : cleanedBody.trim();
+        lines.add(body);
+        String msg = String.join(lines, '\n');
+        Integer maxChars = 12000;
+        if (msg.length() > maxChars) msg = msg.substring(0, maxChars) + '\n\n[truncated]';
+        return msg;
+    }
+
+    private static String extractLatestReply(String body) {
+        if (String.isBlank(body)) return '';
+        String normalized = body.replace('\r\n', '\n').replace('\r', '\n');
+        Integer gmailCut = indexOfGmailReplyHeader(normalized);
+        Integer cutAt = gmailCut;
+        List<String> cutMarkers = new List<String>{
+            '\n-----Original Message-----',
+            '\nFrom:',
+            '\nSent:',
+            '\nTo:',
+            '\nSubject:',
+            '\n________________________________'
+        };
+        for (String m : cutMarkers) {
+            Integer idx = normalized.indexOf(m);
+            if (idx > 0 && (cutAt == -1 || idx < cutAt)) cutAt = idx;
+        }
+        String head = (cutAt != null && cutAt > 0) ? normalized.substring(0, cutAt) : normalized;
+        List<String> lines = head.split('\n');
+        List<String> kept = new List<String>();
+        for (String line : lines) {
+            String t = line.trim();
+            if (t.startsWith('>')) break;
+            kept.add(line);
+        }
+        String result = String.join(kept, '\n').trim();
+        if (String.isBlank(result)) result = head.trim();
+        return result;
+    }
+
+    private static Integer indexOfGmailReplyHeader(String s) {
+        if (String.isBlank(s)) return -1;
+        Integer start = 0;
+        while (true) {
+            Integer idx = s.indexOf('\nOn ', start);
+            if (idx < 0) return -1;
+            Integer wroteIdx = s.indexOf(' wrote:', idx);
+            if (wroteIdx > idx && wroteIdx - idx < 200) return idx;
+            start = idx + 4;
+        }
+    }
+}
+```
+
+### Send Email to the Customer with Giga's Agent
+
+```apex
+public with sharing class GigaSendEmailAction {
+
+  public class SendEmailInvocableException extends Exception {}
+
+  public class Request {
+    @InvocableVariable(required=true) public String toAddress;
+    @InvocableVariable(required=true) public String subject;
+    @InvocableVariable(required=true) public Id caseId;
+    @InvocableVariable public String textBody;
+    @InvocableVariable public String htmlBody;
+    @InvocableVariable public String replyTo;
+  }
+
+  @InvocableMethod(label='Giga Send Email')
+  public static void send(List<Request> reqs) {
+    final String ROUTING_MAILBOX = '{ROUTING_MAILBOX}';
+
+    List<OrgWideEmailAddress> owes = [
+      SELECT Id, Address FROM OrgWideEmailAddress
+      WHERE Address = :ROUTING_MAILBOX LIMIT 1
+    ];
+    if (owes.isEmpty()) {
+      throw new SendEmailInvocableException(
+        'No Org-Wide Email Address found for ' + ROUTING_MAILBOX
+      );
+    }
+    Id orgWideId = owes[0].Id;
+
+    List<Messaging.SingleEmailMessage> emails = new List<Messaging.SingleEmailMessage>();
+    for (Request r : reqs) {
+      if (String.isBlank(r.toAddress) || String.isBlank(r.subject) || r.caseId == null) {
+        continue;
+      }
+
+      String org15  = UserInfo.getOrganizationId().substring(0, 15);
+      String case15 = String.valueOf(r.caseId).substring(0, 15);
+      String token  = 'ref:_' + org15 + '._' + case15 + ':ref';
+
+      String subj = r.subject;
+      if (!subj.contains('ref:_')) subj = subj + ' ' + token;
+
+      String txt = r.textBody;
+      if (String.isBlank(txt)) txt = '';
+      if (!txt.contains('ref:_')) txt = txt + '\n\n' + token;
+
+      String html = r.htmlBody;
+      if (String.isBlank(html)) html = '';
+      if (!html.contains('ref:_')) {
+        html = html + '<div style="display:none">' + token.escapeHtml4() + '</div>';
+      }
+
+      Messaging.SingleEmailMessage m = new Messaging.SingleEmailMessage();
+      m.setToAddresses(new List<String>{ r.toAddress.trim() });
+      m.setSubject(subj);
+      m.setWhatId(r.caseId);
+      m.setSaveAsActivity(true);
+      m.setOrgWideEmailAddressId(orgWideId);
+      String reply = String.isNotBlank(r.replyTo) ? r.replyTo.trim() : ROUTING_MAILBOX;
+      m.setReplyTo(reply);
+      if (String.isNotBlank(html)) m.setHtmlBody(html);
+      if (String.isNotBlank(txt))  m.setPlainTextBody(txt);
+      emails.add(m);
+    }
+
+    if (emails.isEmpty()) {
+      throw new SendEmailInvocableException('No valid email requests.');
+    }
+
+    Messaging.SendEmailResult[] results = Messaging.sendEmail(emails, false);
+    for (Messaging.SendEmailResult res : results) {
+      if (!res.isSuccess()) {
+        String msg = 'SendEmail failed: ';
+        for (Messaging.SendEmailError e : res.getErrors()) {
+          msg += e.getStatusCode() + ' - ' + e.getMessage() + ' | ';
+        }
+        throw new SendEmailInvocableException(msg);
+      }
+    }
+  }
+}
+```
+
+## Why threading and dedupe work
+
+- Threading: Outbound email includes `ref:_ORGID._CASEID:ref`; replies sent to the routing mailbox are forwarded to Email-to-Case, which matches the token to the Case.
+- Dedupe: `message_id = EmailMessage.Id` prevents resending the same reply; 409 conflicts indicate the message was already processed or the session is busy.
+- Cleaning: `extractLatestReply()` removes quoted chains so the agent only receives the newest text.
+
+## Google Workspace routing (example)
+
+- Routing mailbox (e.g., `support@yourdomain.com`) is a real inbox.
+- Workspace rule forwards/redirects all messages to the Salesforce Email-to-Case address (the long `...case.salesforce.com` address).
+- Because outbound mail uses Reply-To = routing mailbox, customer replies land in that mailbox and get forwarded into the same Case.

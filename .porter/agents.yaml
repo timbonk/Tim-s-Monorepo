@@ -1,0 +1,82 @@
+version: v2
+name: agents
+services:
+  - name: critical
+    run: venv/bin/python3 main.py
+    type: web
+    instances: 1
+    cpuCores: 0.88
+    ramMegabytes: 3700
+    terminationGracePeriodSeconds: 10
+    port: 8080
+    autoscaling:
+      enabled: true
+      minInstances: 4
+      maxInstances: 8
+      gpu: false
+      cpuThresholdPercent: 50
+      memoryThresholdPercent: 50
+      gpuThresholdPercent: 100
+      vramThresholdPercent: 100
+    domains:
+      - name: critical-6970-d40df825-953nq6rd.onporter.run
+    healthCheck:
+      enabled: true
+      httpPath: /healthz
+      timeoutSeconds: 2
+      initialDelaySeconds: 30
+    sleep: false
+    serviceMeshEnabled: false
+  - name: server
+    run: venv/bin/python3 main.py
+    type: web
+    instances: 2
+    cpuCores: 1.6
+    ramMegabytes: 6656
+    terminationGracePeriodSeconds: 300
+    port: 8080
+    autoscaling:
+      enabled: true
+      minInstances: 5
+      maxInstances: 10
+      gpu: false
+      cpuThresholdPercent: 50
+      memoryThresholdPercent: 50
+      gpuThresholdPercent: 100
+      vramThresholdPercent: 100
+    domains:
+      - name: agents.gigaml.com
+      - name: server-6970-d40df825-3j1m2d7z.onporter.run
+    healthCheck:
+      enabled: true
+      httpPath: /healthz
+      timeoutSeconds: 15
+      initialDelaySeconds: 30
+    sleep: false
+    pathRouting:
+      - path: /voice/
+        port: 8080
+        serviceName: critical
+      - path: /v1/external/get-call-by-call-id/
+        port: 8080
+        serviceName: critical
+      - path: /v1/external/get-call-by-external-conversation-id/
+        port: 8080
+        serviceName: critical
+      - path: /v1/external/get-calls-by-customer-e164
+        port: 8080
+        serviceName: critical
+      - path: /v1/external/get-latest-call-by-customer-e164
+        port: 8080
+        serviceName: critical
+      - path: /
+        port: 8080
+    pathRoutingConfig:
+      rewriteMode: rewrite-off
+    serviceMeshEnabled: false
+build:
+  context: ./
+  method: docker
+  dockerfile: ./agents/Dockerfile
+envGroups:
+  - prod

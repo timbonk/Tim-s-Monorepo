@@ -1,0 +1,46 @@
+---
+title: " Headless Agent"
+description: "Giga provides webhook endpoints which allow you to build your own applications using your AI agent"
+---
+
+Use these endpoints enable you to initiate conversations, send messages, and manage sessions programmatically.
+
+| Endpoint                                             | Method | Webhook | Description                                    |
+| ---------------------------------------------------- | ------ | ------- | ---------------------------------------------- |
+| `https://agents.gigaml.com/webhook/initiate-session` | POST   | Service | Start a new conversation with an agent         |
+| `https://agents.gigaml.com/webhook/receive-message`  | POST   | Service | Receive a user message from the conversation   |
+| `https://agents.gigaml.com/webhook/close-session`    | PUT    | Service | End the conversation session                   |
+| `https://company_name.com/send_messge_endpoint`      | POST   | Client  | Receive an agent message from the conversation |
+| `https://company_name.com/escalate_ticket_endpoint`  | POST   | Client  | Escalate the conversation                      |
+
+<Info>
+  All endpoints require authentication with your API key
+</Info>
+
+## Authentication
+
+All webhook endpoints require authentication using an API key. Include your API key in the Authorization header as a Bearer token:
+
+```
+Authorization: Bearer YOUR_API_KEY
+```
+
+## Integration flow overview
+
+<Steps>
+  <Step title="Initiate a session">
+    Start a conversation with the agent using our `/initiate-session` endpoint
+  </Step>
+  <Step title="Send message">
+    The agent sends the user a welcome message using your `/send-message` endpoint
+  </Step>
+  <Step title="Receive message">
+    Receive user messages using the `/receive-message` endpoint
+  </Step>
+  <Step title="Send message">
+    The agent sends the user a message using your `/send-message` endpoint
+  </Step>
+  <Step title="Close the session">
+    End the conversation using the `/close-session` endpoint
+  </Step>
+</Steps>

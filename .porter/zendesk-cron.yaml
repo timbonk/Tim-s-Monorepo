@@ -1,0 +1,18 @@
+version: v2
+name: zendesk-cron
+services:
+  - name: zendesk-cron
+    run: python3 -m sync_zendesk_tickets.main
+    type: job
+    cpuCores: 0.88
+    ramMegabytes: 3700
+    terminationGracePeriodSeconds: 30
+    cron: "0 0 * * *"
+    timeoutSeconds: 21960
+    sleep: false
+build:
+  context: ./
+  method: docker
+  dockerfile: ./jobs/sync_zendesk_tickets/Dockerfile
+envGroups:
+  - prod

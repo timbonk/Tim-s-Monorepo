@@ -1,0 +1,26 @@
+import { Language } from '@/app/(dashboard)/agents/types';
+
+export const languageOptionsList: Record<Language, string> = {
+  [Language.EN_US]: 'English (US)',
+  [Language.EN_GB]: 'English (UK)',
+  [Language.EN_IN]: 'English (India)',
+  [Language.MULTI]: 'Multilingual (10 Languages)',
+  [Language.EN_ES]: 'English and Spanish',
+  [Language.ES_419]: 'Spanish (Latin America)',
+  [Language.ES]: 'Spanish (Spain)',
+  [Language.FR]: 'French',
+  [Language.ZH]: 'Chinese',
+  [Language.DE]: 'German',
+  [Language.HI]: 'Hindi',
+  [Language.AR]: 'Arabic',
+  [Language.JA]: 'Japanese',
+  [Language.PT_PT]: 'Portuguese (Portugal)',
+  [Language.PT_BR]: 'Portuguese (Brazil)',
+  [Language.RU]: 'Russian',
+  [Language.IT]: 'Italian',
+  [Language.KO]: 'Korean',
+  [Language.NL]: 'Dutch',
+  [Language.PL]: 'Polish',
+  [Language.ID]: 'Indonesian',
+  [Language.HE]: 'Hebrew',
+};

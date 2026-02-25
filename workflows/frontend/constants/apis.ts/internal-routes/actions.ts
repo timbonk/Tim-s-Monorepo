@@ -1,0 +1,9 @@
+export const ACTIONS_TEMPLATE_LIST: string = 'template_list';
+export const ACTIONS_TEMPLATE_ATTACH_LIST: string = 'template_attach_list';
+export const ACTIONS_TEMPLATE_DETAIL: string = 'template_detail';
+export const ACTIONS_TEMPLATE_CREATE: string = 'template_create';
+export const ACTIONS_TEMPLATE_UPDATE: string = 'template_update';
+export const ACTIONS_TEMPLATE_VERSIONS: string = 'template_versions';
+export const ACTIONS_TEMPLATE_PUBLISH: string = 'template_publish';
+export const ACTIONS_TEMPLATE_DELETE: string = 'template_delete';
+export const ACTIONS_TEST: string = 'test';

@@ -1,0 +1,24 @@
+# agents/ specific patterns only
+# (venv, .vscode, .DS_Store, __pycache__, .pytest_cache, .coverage already in root)
+
+# Additional environment patterns
+*.env*
+env
+
+# Logs
+*.log
+logs
+log
+*.json
+!tests/**/*.json
+*.jsonl
+
+# Coverage
+.coverage.*
+coverage_html
+
+# secrets
+.secrets
+
+# Test scripts (local development)
+test_scripts

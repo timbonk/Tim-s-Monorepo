@@ -1,0 +1,119 @@
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap"
+  rel="stylesheet"
+/>
+
+<style>
+  /* ── General Sans (self-hosted) ─────────────────────────────────────── */
+  @font-face {
+    font-family: 'GeneralSans';
+    font-weight: 300;
+    font-style: normal;
+    src: url('/assets/fonts/GeneralSans/GeneralSans-Light.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'GeneralSans';
+    font-weight: 300;
+    font-style: italic;
+    src: url('/assets/fonts/GeneralSans/GeneralSans-LightItalic.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'GeneralSans';
+    font-weight: 400;
+    font-style: normal;
+    src: url('/assets/fonts/GeneralSans/GeneralSans-Regular.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'GeneralSans';
+    font-weight: 400;
+    font-style: italic;
+    src: url('/assets/fonts/GeneralSans/GeneralSans-Italic.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'GeneralSans';
+    font-weight: 500;
+    font-style: normal;
+    src: url('/assets/fonts/GeneralSans/GeneralSans-Medium.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'GeneralSans';
+    font-weight: 500;
+    font-style: italic;
+    src: url('/assets/fonts/GeneralSans/GeneralSans-MediumItalic.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'GeneralSans';
+    font-weight: 600;
+    font-style: normal;
+    src: url('/assets/fonts/GeneralSans/GeneralSans-Semibold.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'GeneralSans';
+    font-weight: 600;
+    font-style: italic;
+    src: url('/assets/fonts/GeneralSans/GeneralSans-SemiboldItalic.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'GeneralSans';
+    font-weight: 700;
+    font-style: normal;
+    src: url('/assets/fonts/GeneralSans/GeneralSans-Bold.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'GeneralSans';
+    font-weight: 700;
+    font-style: italic;
+    src: url('/assets/fonts/GeneralSans/GeneralSans-BoldItalic.woff2') format('woff2');
+  }
+
+  /* ── Emilio (self-hosted variable) ─────────────────────────────────── */
+  @font-face {
+    font-family: 'Emilio';
+    font-weight: 100 900;
+    font-style: normal;
+    src: url('/assets/fonts/Emilio/Emilio-VariableVF.woff2') format('woff2-variations');
+  }
+  @font-face {
+    font-family: 'Emilio';
+    font-weight: 100 900;
+    font-style: italic;
+    src: url('/assets/fonts/Emilio/Emilio-ItalicVariableVF.woff2') format('woff2-variations');
+  }
+
+  /* ── Geist Mono (from geist npm package) ────────────────────────────── */
+  @font-face {
+    font-family: 'GeistMono';
+    font-weight: 300;
+    font-style: normal;
+    src: url('/fonts/geist-mono/GeistMono-Light.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'GeistMono';
+    font-weight: 400;
+    font-style: normal;
+    src: url('/fonts/geist-mono/GeistMono-Regular.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'GeistMono';
+    font-weight: 500;
+    font-style: normal;
+    src: url('/fonts/geist-mono/GeistMono-Medium.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'GeistMono';
+    font-weight: 700;
+    font-style: normal;
+    src: url('/fonts/geist-mono/GeistMono-Bold.woff2') format('woff2');
+  }
+
+  /* ── CSS variables matching fontVariables.ts ────────────────────────── */
+  /* These mirror what next/font injects at runtime in Next.js.            */
+  :root {
+    --font-inter: 'Inter', sans-serif;
+    --font-emilio: 'Emilio', serif;
+    --font-general-sans: 'GeneralSans', sans-serif;
+    --font-geist-mono: 'GeistMono', monospace;
+  }
+</style>

@@ -1,0 +1,71 @@
+openapi: 3.0.0
+info:
+  title: Giga Litmus End Session API (Beta)
+  description: End an active Litmus session and retrieve the final transcript.
+  version: 0.1.0
+
+servers:
+  - url: https://api.gigaml.com
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Message:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [user, assistant, tool, system]
+        content:
+          oneOf:
+            - type: string
+            - type: array
+              items: { type: object }
+      required: [role]
+    EndSessionRequest:
+      type: object
+      properties:
+        session_id:
+          type: string
+      required: [session_id]
+    EndSessionResponse:
+      type: object
+      properties:
+        transcript:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+        variable_store:
+          type: object
+          additionalProperties: true
+
+paths:
+  /litmus/end-session:
+    post:
+      tags: [Litmus]
+      summary: End session (Beta)
+      description: Ends the session and returns final transcript and variable store.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EndSessionRequest'
+      responses:
+        '200':
+          description: Session ended
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EndSessionResponse'
+        '401':
+          description: Unauthorized
+        '410':
+          description: Session not found or expired
+        '500':
+          description: Server error

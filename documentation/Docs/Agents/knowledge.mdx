@@ -1,0 +1,99 @@
+---
+title: "Knowledge"
+description: "Create, manage, and attach knowledge bases to power your agents with necessary information."
+mode: "wide"
+sidebarTitle: "Knowledge"
+---
+
+<Tabs>
+  <Tab title="What is a Knowledge Base">
+    A knowledge base is a collection of custom documents containing domain-specific information. When integrated with your agents, knowledge bases enable more accurate and contextually relevant responses based on your own data.
+  </Tab>
+  <Tab title="Why do we need Knowledge Bases">
+    - Equips agents with verified information rather than general knowledge
+    - Enables agents to answer complex, domain-specific questions
+    - Provides consistent and up-to-date information across user interactions
+    - Customizes agent capabilities for your particular use cases
+  </Tab>
+  <Tab title="How do agents use Knowledge Bases">
+    - Agents search through documents to find relevant information
+    - They extract specific details to answer user questions accurately
+    - They provide real-time support using your verified information
+    - They can reference specific sources from your knowledge base when needed
+  </Tab>
+</Tabs>
+
+## Creating a Knowledge base
+
+Your knowledge base will store documents that your agent will use to answer questions. Each knowledge base can contain multiple documents, and you can create multiple knowledge bases for different purposes or domains.
+
+<Steps>
+  <Step title='Click "Create a knowledge base" button on the top right corner of the page'>
+    
+  </Step>
+  <Step title="Enter the following information:">
+    - Name: descriptive name for your knowledge base
+    - Description: Details about what information this knowledge base contains
+  </Step>
+</Steps>
+
+![Creating KB Gi](/Docs/doc-gifs/CreatingKB.gif)
+
+<Note>
+  **Your agent can attach to and use multiple knowledge bases.**
+</Note>
+
+### Uploading Documents
+
+Once you’ve created a knowledge base, you can upload, view, update, or delete documents to provide accurate information for your agents.
+
+<Steps>
+  <Step title='Click the "Upload Documents" button in the top-right corner' stepNumber={0}>
+    
+  </Step>
+  <Step title="In the modal that appears, you can:">
+    1. Drag and drop a JSONL file into the designated area
+    2. Browse and select a JSONL file
+
+       <Note>
+         _JSONL files must be 100MB or less._
+       </Note>
+  </Step>
+  <Step title="The system will show a preview of the first few items">
+    
+  </Step>
+  <Step title="Review the file information (file name, size, number of documents)">
+    
+  </Step>
+  <Step title='Click "Import" to add the documents to your knowledge base'>
+    
+  </Step>
+</Steps>
+
+![Uploadto KB Gi](/Docs/doc-gifs/UploadtoKB.gif)
+
+### Example Documents
+
+Documents can be imported via JSONL files with structured data. Each line in your JSONL file should contain a complete JSON object representing a document. Unlike JSON objects, JSONL files do not have opening and closing brackets:
+
+```json example.jsonl
+{
+    "title": "Example Document 1",
+    "content": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam auctor, nisl eget ultricies tincidunt, nisl nisl aliquam nisl, eget ultricies nisl nisl eget nisl. Sed vitae nisl eget nisl aliquam tincidunt.",
+    "tags": ["Lorem", "Ipsum"],
+    "source": "https://www.example.com/document1"
+}
+{
+    "title": "Example Document 2",
+    "content": "Praesent euismod, nisl eget ultricies tincidunt, nisl nisl aliquam nisl, eget ultricies nisl nisl eget nisl. Sed vitae nisl eget nisl aliquam tincidunt. Nullam auctor, nisl eget ultricies tincidunt.",
+}
+```
+
+### Knowledge Base Documents
+
+| **Field** | **Type** | **Required** | **Description**                                            |
+| --------- | -------- | ------------ | ---------------------------------------------------------- |
+| title     | string   | Yes          | The title of your document.                                |
+| content   | string   | Yes          | The content inside each document.                          |
+| tags      | string[] | No           | Easily identifiable keywords associated with your document |
+| source    | string   | No           | The URL of the document                                    |

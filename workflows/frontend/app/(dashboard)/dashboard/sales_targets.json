@@ -1,0 +1,492 @@
+{
+  "id": "view_a0fa2c21-6e59-49df-a844-7fb3018c5457",
+  "name": "Operations",
+  "updated_at": "2025-10-28T10:59:39.375Z",
+  "charts": [
+    {
+      "id": "chart_e3a0b0ce-9125-4f11-b6d9-49d09794912c",
+      "title": "Sentiment",
+      "type": "pie",
+      "position": {
+        "xPos": 6,
+        "yPos": 2,
+        "xSpan": 6,
+        "ySpan": 5
+      },
+      "is_show_legend": true,
+      "data": {
+        "chart_data": [
+          {
+            "label": "Unhappy",
+            "value": 6.8,
+            "value_percentage": 6.8,
+            "color": "var(--sentiment-unhappy)",
+            "on_click": {
+              "sentiments": ["unhappy"]
+            }
+          },
+          {
+            "label": "Neutral",
+            "value": 23,
+            "value_percentage": 23,
+            "color": "var(--sentiment-neutral)",
+            "on_click": {
+              "sentiments": ["neutral"]
+            }
+          },
+          {
+            "label": "Happy",
+            "value": 48.3,
+            "value_percentage": 48.6,
+            "color": "var(--sentiment-happy)",
+            "on_click": {
+              "sentiments": ["happy"]
+            }
+          },
+          {
+            "label": "Very_Happy",
+            "value": 21.9,
+            "value_percentage": 21.9,
+            "color": "var(--sentiment-very-happy)",
+            "on_click": {
+              "sentiments": ["very_happy"]
+            }
+          }
+        ],
+        "metrics": [
+          {
+            "label": "Happy / Neutral",
+            "value": 93.2,
+            "previous_value": 92.7,
+            "change": 0.5,
+            "trend": "up",
+            "color": "var(--sentiment-very-happy)",
+            "unit": "percentage",
+            "versions": []
+          },
+          {
+            "label": "Unhappy",
+            "value": 6.8,
+            "previous_value": 7.3,
+            "change": -6.8,
+            "trend": "down",
+            "color": "var(--sentiment-unhappy)",
+            "unit": "percentage",
+            "versions": []
+          }
+        ],
+        "timezone": "America/Los_Angeles"
+      },
+      "comparison_data": []
+    },
+    {
+      "id": "chart_3ae2a4cc-0c72-47bd-9438-f2deb71dcad3",
+      "title": "Transferred Rate",
+      "type": "percentage",
+      "position": {
+        "xPos": 9,
+        "yPos": 0,
+        "xSpan": 3,
+        "ySpan": 2
+      },
+      "is_show_legend": true,
+      "data": {
+        "timezone": "America/Los_Angeles",
+        "label": "Transferred Rate",
+        "value": 13.8,
+        "previous_value": 7.8,
+        "change_percentage": 6.5,
+        "trend": "down",
+        "unit": "percentage",
+        "average_by_field": null,
+        "on_click": {
+          "resolution_statuses": ["transferred"]
+        }
+      },
+      "comparison_data": []
+    },
+    {
+      "id": "chart_1a60f3e8-833a-4285-bf8f-77a3d83b8f61",
+      "title": "Ticket Count",
+      "type": "column",
+      "position": {
+        "xPos": 0,
+        "yPos": 2,
+        "xSpan": 6,
+        "ySpan": 5
+      },
+      "is_show_legend": true,
+      "data": {
+        "chart_data": [
+          {
+            "name": "transferred",
+            "data": [
+              { "label": 1761548400000, "value": 4412 },
+              { "label": 1761634800000, "value": 2361 },
+              { "label": 1761721200000, "value": 1520 },
+              { "label": 1761807600000, "value": 3553 },
+              { "label": 1761894000000, "value": 6894 },
+              { "label": 1761980400000, "value": 7337 },
+              { "label": 1762066800000, "value": 5227 }
+            ]
+          },
+          {
+            "name": "resolved",
+            "data": [
+              { "label": 1761548400000, "value": 10796 },
+              { "label": 1761634800000, "value": 12030 },
+              { "label": 1761721200000, "value": 13371 },
+              { "label": 1761807600000, "value": 18846 },
+              { "label": 1761894000000, "value": 36563 },
+              { "label": 1761980400000, "value": 38916 },
+              { "label": 1762066800000, "value": 26813 }
+            ]
+          },
+          {
+            "name": "abandoned",
+            "data": [
+              { "label": 1761548400000, "value": 2277 },
+              { "label": 1761634800000, "value": 1849 },
+              { "label": 1761721200000, "value": 4463 },
+              { "label": 1761807600000, "value": 3246 },
+              { "label": 1761894000000, "value": 5471 },
+              { "label": 1761980400000, "value": 5495 },
+              { "label": 1762066800000, "value": 4114 }
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "label": "Total",
+            "value": 188131,
+            "previous_value": 143983,
+            "change": 30.7,
+            "trend": "up",
+            "unit": "count",
+            "versions": []
+          },
+          {
+            "label": "Resolved",
+            "value": 137689,
+            "previous_value": 128436,
+            "change": 7.2,
+            "trend": "up",
+            "unit": "count",
+            "versions": []
+          }
+        ]
+      },
+      "comparison_data": []
+    },
+    {
+      "id": "chart_a294ed7f-fa1d-43f1-978e-ca84f5767037",
+      "title": "Average Handling Time",
+      "type": "line",
+      "position": {
+        "xPos": 0,
+        "yPos": 7,
+        "xSpan": 6,
+        "ySpan": 5
+      },
+      "is_show_legend": true,
+      "data": {
+        "chart_data": [
+          {
+            "name": "Agent",
+            "on_click": {},
+            "data": [
+              {
+                "label": 1761548400000,
+                "value": 107.54899605285739,
+                "color": null,
+                "on_click": {}
+              },
+              {
+                "label": 1761634800000,
+                "value": 108.5335879187641,
+                "color": null,
+                "on_click": {}
+              },
+              {
+                "label": 1761721200000,
+                "value": 110.28895739910314,
+                "color": null,
+                "on_click": {}
+              },
+              {
+                "label": 1761807600000,
+                "value": 111.18304454945677,
+                "color": null,
+                "on_click": {}
+              },
+              {
+                "label": 1761894000000,
+                "value": 112.02640394957243,
+                "color": null,
+                "on_click": {}
+              },
+              {
+                "label": 1761980400000,
+                "value": 116.75962002544864,
+                "color": null,
+                "on_click": {}
+              },
+              {
+                "label": 1762066800000,
+                "value": 106.82079960452326,
+                "color": null,
+                "on_click": {}
+              }
+            ]
+          }
+        ],
+        "metrics": [
+          {
+            "label": "Average",
+            "value": 111.7,
+            "previous_value": 101.9,
+            "change": 9.6,
+            "trend": "up",
+            "unit": "duration",
+            "versions": []
+          }
+        ],
+        "y_axis": "duration",
+        "timezone": "America/Los_Angeles"
+      },
+      "comparison_data": []
+    },
+    {
+      "id": "chart_21a5c624-f762-4b21-abea-8b27f3247e79",
+      "title": "Live Tickets",
+      "type": "total",
+      "position": {
+        "xPos": 0,
+        "yPos": 0,
+        "xSpan": 3,
+        "ySpan": 2
+      },
+      "is_show_legend": true,
+      "data": {
+        "timezone": "America/Los_Angeles",
+        "label": "Live Tickets",
+        "value": 17,
+        "previous_value": 0,
+        "change_percentage": 0,
+        "trend": "up",
+        "unit": "count",
+        "average_by_field": null,
+        "on_click": null
+      },
+      "comparison_data": []
+    },
+    {
+      "id": "chart_741711f1-3325-4e80-a1de-fa18e390b402",
+      "title": "Resolution Rate",
+      "type": "percentage",
+      "position": {
+        "xPos": 3,
+        "yPos": 0,
+        "xSpan": 3,
+        "ySpan": 2
+      },
+      "is_show_legend": true,
+      "data": {
+        "timezone": "America/Los_Angeles",
+        "label": "Resolution Rate",
+        "value": 73.2,
+        "previous_value": 68.3,
+        "change_percentage": 7.2,
+        "trend": "up",
+        "unit": "percentage",
+        "average_by_field": null,
+        "on_click": {
+          "resolution_statuses": ["resolved"]
+        }
+      },
+      "comparison_data": []
+    },
+    {
+      "id": "chart_d67ce819-9bde-4ef6-a438-d3b398a23059",
+      "title": "Abandoned Rate",
+      "type": "percentage",
+      "position": {
+        "xPos": 6,
+        "yPos": 0,
+        "xSpan": 3,
+        "ySpan": 2
+      },
+      "is_show_legend": true,
+      "data": {
+        "timezone": "America/Los_Angeles",
+        "label": "Abandoned Rate",
+        "value": 13,
+        "previous_value": 13.6,
+        "change_percentage": -0.7,
+        "trend": "down",
+        "unit": "percentage",
+        "average_by_field": null,
+        "on_click": {
+          "resolution_statuses": ["abandoned"]
+        }
+      },
+      "comparison_data": []
+    }
+  ],
+  "charts_format": [
+    {
+      "id": "chart_e3a0b0ce-9125-4f11-b6d9-49d09794912c",
+      "title": "Sentiment",
+      "chart_type": "pie",
+      "metric_types": [],
+      "position_x": 6,
+      "position_y": 2,
+      "width": 6,
+      "height": 5,
+      "is_show_legend": true,
+      "is_show_prior_period": false,
+      "view": "view_a0fa2c21-6e59-49df-a844-7fb3018c5457",
+      "optional": {},
+      "filters": [
+        {
+          "id": 1102,
+          "field": "sentiment",
+          "values": null,
+          "chart": "chart_e3a0b0ce-9125-4f11-b6d9-49d09794912c"
+        }
+      ]
+    },
+    {
+      "id": "chart_3ae2a4cc-0c72-47bd-9438-f2deb71dcad3",
+      "title": "Transferred Rate",
+      "chart_type": "percentage",
+      "metric_types": [],
+      "position_x": 9,
+      "position_y": 0,
+      "width": 3,
+      "height": 2,
+      "is_show_legend": true,
+      "is_show_prior_period": false,
+      "view": "view_a0fa2c21-6e59-49df-a844-7fb3018c5457",
+      "optional": {},
+      "filters": [
+        {
+          "id": 1096,
+          "field": "resolution_status",
+          "values": ["transferred"],
+          "chart": "chart_3ae2a4cc-0c72-47bd-9438-f2deb71dcad3"
+        }
+      ]
+    },
+    {
+      "id": "chart_1a60f3e8-833a-4285-bf8f-77a3d83b8f61",
+      "title": "Ticket Count",
+      "chart_type": "column",
+      "metric_types": ["total", "resolved"],
+      "position_x": 0,
+      "position_y": 2,
+      "width": 6,
+      "height": 5,
+      "is_show_legend": true,
+      "is_show_prior_period": false,
+      "view": "view_a0fa2c21-6e59-49df-a844-7fb3018c5457",
+      "optional": {},
+      "filters": [
+        {
+          "id": 1099,
+          "field": "resolution_status",
+          "values": null,
+          "chart": "chart_1a60f3e8-833a-4285-bf8f-77a3d83b8f61"
+        }
+      ]
+    },
+    {
+      "id": "chart_a294ed7f-fa1d-43f1-978e-ca84f5767037",
+      "title": "Average Handling Time",
+      "chart_type": "line",
+      "metric_types": ["average"],
+      "position_x": 0,
+      "position_y": 7,
+      "width": 6,
+      "height": 5,
+      "is_show_legend": true,
+      "is_show_prior_period": false,
+      "view": "view_a0fa2c21-6e59-49df-a844-7fb3018c5457",
+      "optional": {},
+      "filters": [
+        {
+          "id": 1116,
+          "field": "duration_seconds",
+          "values": null,
+          "chart": "chart_a294ed7f-fa1d-43f1-978e-ca84f5767037"
+        }
+      ]
+    },
+    {
+      "id": "chart_21a5c624-f762-4b21-abea-8b27f3247e79",
+      "title": "Live Tickets",
+      "chart_type": "total",
+      "metric_types": [],
+      "position_x": 0,
+      "position_y": 0,
+      "width": 3,
+      "height": 2,
+      "is_show_legend": true,
+      "is_show_prior_period": false,
+      "view": "view_a0fa2c21-6e59-49df-a844-7fb3018c5457",
+      "optional": {},
+      "filters": [
+        {
+          "id": 1087,
+          "field": "status",
+          "values": ["started"],
+          "chart": "chart_21a5c624-f762-4b21-abea-8b27f3247e79"
+        }
+      ]
+    },
+    {
+      "id": "chart_741711f1-3325-4e80-a1de-fa18e390b402",
+      "title": "Resolution Rate",
+      "chart_type": "percentage",
+      "metric_types": [],
+      "position_x": 3,
+      "position_y": 0,
+      "width": 3,
+      "height": 2,
+      "is_show_legend": true,
+      "is_show_prior_period": false,
+      "view": "view_a0fa2c21-6e59-49df-a844-7fb3018c5457",
+      "optional": {},
+      "filters": [
+        {
+          "id": 1090,
+          "field": "resolution_status",
+          "values": ["resolved"],
+          "chart": "chart_741711f1-3325-4e80-a1de-fa18e390b402"
+        }
+      ]
+    },
+    {
+      "id": "chart_d67ce819-9bde-4ef6-a438-d3b398a23059",
+      "title": "Abandoned Rate",
+      "chart_type": "percentage",
+      "metric_types": [],
+      "position_x": 6,
+      "position_y": 0,
+      "width": 3,
+      "height": 2,
+      "is_show_legend": true,
+      "is_show_prior_period": false,
+      "view": "view_a0fa2c21-6e59-49df-a844-7fb3018c5457",
+      "optional": {},
+      "filters": [
+        {
+          "id": 1093,
+          "field": "resolution_status",
+          "values": ["abandoned"],
+          "chart": "chart_d67ce819-9bde-4ef6-a438-d3b398a23059"
+        }
+      ]
+    }
+  ]
+}

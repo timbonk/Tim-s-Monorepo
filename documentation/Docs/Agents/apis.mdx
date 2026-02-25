@@ -1,0 +1,100 @@
+---
+title: "APIs"
+description: "Create and manage actions to power your agents with APIs."
+sidebarTitle: "APIs"
+mode: "wide"
+---
+
+<Tabs>
+  
+</Tabs>
+
+<Tabs>
+  <Tab title="What is an action">
+    Actions allow your agent to connect to any API you provide. Anything a human can do, such as authentication, booking a reservation, placing an order, so can an action.
+  </Tab>
+  <Tab title="How agents use actions">
+    - Agents call and use actions in real-time based on the current conversation
+    - They use specific details from the conversation or variable store to successfully return the right response, falling back to asking for more information if necessary
+    - They build off of previous actions to handle complex tasks (e.g. authentication to searching for availability at a hotel to making a reservation)
+    - They respond in real-time as appropriate
+  </Tab>
+</Tabs>
+
+## Creating an Action 
+
+An action is an agent powered API that connects your customers and representatives to your business logic and/or the web. To create an action:
+
+![Create API Gi](/Docs/doc-gifs/CreateAPI.gif)
+
+<Steps>
+  <Step title='Head to "APIs" on the left side bar'>
+    
+  </Step>
+  <Step title='Click "Create an Action" button on the top-right corner'>
+    
+  </Step>
+</Steps>
+
+<Info>
+  An action can be tested, saved as a draft, and marked as live at any point.
+</Info>
+
+### Building the Action
+
+- Name your API here: Provide a name for your action in_snake_case.
+- Description: Discuss what the action does. Note: This does not influence the action in any way.
+- Method: GET, POST, PUT, or DELETE
+- URL: Your actions endpoint. For any variable injection, you can insert_the_variable_in_curly_brackets and your agent will interpret the correct variables during the conversation.
+- HTTP Headers: Include any header keys and values here.
+
+### Using Secrets in Headers
+
+For sensitive values like API keys or tokens, use [Secrets](/Docs/Agents/secrets) instead of hardcoding them in your headers. Reference a secret using double curly braces:
+
+```text
+{{ SECRET_NAME }}
+```
+
+**Example headers with secrets:**
+
+| Header Key | Header Value |
+|------------|--------------|
+| Authorization | `Bearer {{ MY_API_TOKEN }}` |
+| X-API-Key | `{{ EXTERNAL_SERVICE_KEY }}` |
+
+<Info>
+  Secrets are resolved at runtime and never appear in logs or traces. See the [Secrets documentation](/Docs/Agents/secrets) for setup instructions.
+</Info>
+
+### Data Inputs
+
+List any parameters the agent should receive in this action. All data inputs should be in valid JSON. **Save your changes.**
+
+```json
+{
+	"type": "object",
+	"properties": {
+		"full_name": string,
+		"phone_number": string
+	}
+}
+```
+
+### Test Values
+
+Add a valid dictionary with all the required fields from data inputs above.
+
+```json
+{
+	"type": "object",
+	"properties": {
+		"full_name": "Bob Smith",
+		"phone_number": "+12345674489"
+	}
+}
+```
+
+Next, test your action before deploying it, the response, whether success or error, will be provided.
+
+Finally, deploy the action. This marks your action as **LIVE**. Live actions can be attached and used by your agents. If you are not ready to go live, you can save your action as a draft and access it later.

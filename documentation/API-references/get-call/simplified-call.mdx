@@ -1,0 +1,194 @@
+---
+title: "Get Simplified Call"
+description: "Retrieve simplified call data with global variables flattened at the top level"
+openapi: "./simplified-call-api.yaml GET /external/get-simplified-call-by-customer-e164"
+---
+
+## Overview
+
+Retrieve simplified call information with all global variables from the agent's variable store flattened at the top level. This endpoint is designed for integrations that need a simple, flat data structure without nested arrays or complex objects.
+
+## Dynamic Response Structure
+
+This endpoint returns a **dynamic response** that adapts to your agent's configuration. Any variables defined in your agent's variable store will automatically appear as top-level fields in the response.
+
+### Core Fields
+
+These fields are always included:
+
+- `call_id` - Unique call identifier
+- `external_conversation_id` - External conversation ID (e.g., from Amazon Connect)
+- `call_medium` - Medium of communication (typically "voice")
+- `status` - Call status
+- `reason` - Reason for call ending
+- `created_at` - ISO 8601 timestamp when the call was created
+- `closed_at` - ISO 8601 timestamp when the call ended
+- `duration` - Call duration in seconds
+- `agent_id` - AI agent identifier
+- `agent_name` - AI agent name
+- `language` - Language of the call
+- `from_number` - Caller's phone number
+- `to_number` - Called phone number
+- `sentiment` - Overall sentiment (very_happy, happy, neutral, unhappy)
+- `transfer_to` - Transfer destination (if applicable)
+- `is_outbound` - Whether this was an outbound call
+- `recording_url` - URL to download the call recording
+
+### Global Variables
+
+All variables from your agent's variable store are included as additional top-level fields. Examples:
+
+- `firstName`, `lastName` - Customer name
+- `userGuid` - User identifier
+- `locationName_1` - Location information
+- And any other custom variables you define
+
+## Authentication
+
+This endpoint requires authentication using an API key. Include your API key in the `Authorization` header as a Bearer token.
+
+```
+Authorization: Bearer YOUR_API_KEY
+```
+
+To generate an API key, navigate to your organization settings in the Giga console.
+
+## Parameters
+
+At least one of `to_number` or `from_number` is required. Both parameters are individually optional, but you must provide at least one.
+
+<ParamField query="to_number" type="string">
+  Phone number in E.164 format (must start with +). Matches the to_number field of calls.
+</ParamField>
+
+<ParamField query="from_number" type="string">
+  Phone number in E.164 format (must start with +). Matches the from_number field of calls.
+</ParamField>
+
+## Example Request
+
+```bash
+curl -X GET "https://api.gigaml.com/v1/external/get-simplified-call-by-customer-e164?to_number=%2B19155559876&from_number=%2B14155551234" \
+  -H "Authorization: Bearer your_api_key_here" \
+  -H "Content-Type: application/json"
+```
+
+## Response
+
+<ResponseField name="call_id" type="string" required>
+  Unique identifier for the call
+</ResponseField>
+
+<ResponseField name="external_conversation_id" type="string">
+  External conversation ID (e.g., from Amazon Connect)
+</ResponseField>
+
+<ResponseField name="status" type="string" required>
+  Current status of the call
+</ResponseField>
+
+<ResponseField name="reason" type="string">
+  Reason for call ending
+</ResponseField>
+
+<ResponseField name="duration" type="integer">
+  Call duration in seconds
+</ResponseField>
+
+<ResponseField name="language" type="string">
+  Language of the call (e.g., "en-US")
+</ResponseField>
+
+<ResponseField name="from_number" type="string">
+  Caller's phone number in E.164 format
+</ResponseField>
+
+<ResponseField name="to_number" type="string">
+  Called phone number in E.164 format
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  ISO 8601 timestamp when the call was created
+</ResponseField>
+
+<ResponseField name="closed_at" type="string">
+  ISO 8601 timestamp when the call ended
+</ResponseField>
+
+<ResponseField name="call_medium" type="string">
+  Medium of communication (typically "voice")
+</ResponseField>
+
+<ResponseField name="agent_id" type="string">
+  AI agent identifier
+</ResponseField>
+
+<ResponseField name="agent_name" type="string">
+  AI agent name
+</ResponseField>
+
+<ResponseField name="sentiment" type="string">
+  Overall sentiment (very_happy, happy, neutral, unhappy)
+</ResponseField>
+
+<ResponseField name="transfer_to" type="string">
+  Transfer destination (if applicable)
+</ResponseField>
+
+<ResponseField name="is_outbound" type="boolean">
+  Whether this was an outbound call
+</ResponseField>
+
+<ResponseField name="recording_url" type="string">
+  URL to download the call recording (presigned with time-limited access)
+</ResponseField>
+
+<ResponseField name="*" type="any">
+  Additional dynamic fields from the agent's variable store (e.g., firstName, lastName, userGuid, locationName_1)
+</ResponseField>
+
+### Example Response (200 OK)
+
+```json
+{
+  "call_id": "call_abc123",
+  "external_conversation_id": null,
+  "call_medium": "voice",
+  "status": "completed",
+  "reason": null,
+  "created_at": "2026-02-09T22:19:24.982000Z",
+  "closed_at": "2026-02-09T22:20:27.493000Z",
+  "duration": 45,
+  "agent_id": "agent_12345",
+  "agent_name": "Customer Support Agent",
+  "language": "en-US",
+  "from_number": "+14155551234",
+  "to_number": "+19155559876",
+  "sentiment": "happy",
+  "transfer_to": null,
+  "is_outbound": false,
+  "recording_url": "https://storage.gigaml.com/recordings/call_abc123.mp3",
+  "firstName": "John",
+  "lastName": "Smith",
+  "fullName": "John Smith",
+  "userGuid": "user-123",
+  "locationName_1": "Main Street Store"
+}
+```
+
+## Use Cases
+
+This endpoint is ideal for:
+
+- External system integrations that need a simple data structure
+- Webhooks where you want to pass call data to third-party systems
+- CRM integrations that need customer data alongside call metadata
+
+## Notes
+
+- At least one of `to_number` or `from_number` is required
+- When both are provided, the search uses AND logic (calls must match both numbers)
+- Phone numbers must be in E.164 format (starting with `+`)
+- The endpoint returns the most recent call matching the provided phone numbers
+- Response fields adapt automatically when you add or remove variables from your agent
+

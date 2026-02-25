@@ -1,0 +1,154 @@
+---
+title: "Conversation"
+description: "Handle welcome messaging, transfers, inactivity, hangups, and general speech."
+sidebarTitle: "Conversation"
+mode: "wide"
+---
+
+## Welcome messaging
+
+Includes messages and who speaks first, either the AI agent or the human.
+
+Messages include:
+
+- **Welcome message:** Customizable message from the agent when the conversation begins
+- **Variation:** Whether the welcome message should be this **exact** message every time of a smart variation.
+- **Delay:** The amount of time the agent should wait after the last message (or start of conversation) before saying the welcome message.
+
+<Note>
+  You can chain welcome messages to let the agent have a train-of-thought at the start of the conversation and reference agent_name in the message.
+</Note>
+
+## Example welcome messages
+
+<Tip>
+  Welcome messages are flexible and may include <u>global variables</u>
+</Tip>
+
+- `Hi there, thank you calling {company_name}.`
+- `Hello, this is {agent_name}. How may I assist you today!`
+- `Hello, this is {agent_name}, thank you for calling {company_name}. How may I help you today?`
+
+<Note>
+  **agent_name** is available in global variables by default. To use another global variable, such as company_name, you would have to add it to the global variables configuration.
+</Note>
+
+![Welcomemessaging Gi](/Docs/doc-gifs/welcomemessaging.gif)
+
+## Transfers
+
+Configure when and how conversations transfer to human agents.
+
+- **Enable transfers:** When enabled, the agent can transfer the call
+- **SIP REFER:** Option to use SIP REFER for transfers
+- **Transfer reasons:**
+  - **Reason:** The specific reason that the agent should consider to transfer the call (e.g. The customer requests to speak with an agent)
+  - **Internal tag:** Tag used to filter and find tickets of this type on the dashboard
+  - **Transfer to number:** The number to transfer the call to (note: multiple transfer reasons can transfer calls to the same name)
+
+![Transfers Gi](/Docs/doc-gifs/Transfers.gif)
+
+### Custom Transfer Code (Advanced)
+
+Override transfer routing decisions with custom Python code that runs after the LLM picks a transfer reason.
+
+<Note>
+  This feature is available to enterprise customers. Contact the Giga ML team for access.
+</Note>
+
+**Use cases:**
+- Route callers based on area code (e.g., SF callers to SF office)
+- Implement fallback logic for unavailable transfer destinations
+- Make external API calls to determine routing
+- Time-based routing (business hours logic)
+
+**Available context variables:**
+
+| Variable | Type | Description |
+|----------|------|-------------|
+| `selected_reason_name` | `str` | The transfer reason the LLM selected |
+| `available_reasons` | `List[dict]` | All configured transfer reasons |
+| `from_number` | `str \| None` | Caller's phone number |
+| `to_number` | `str \| None` | Called number |
+| `end_user_id` | `str \| None` | End user ID if available |
+| `language` | `str` | Agent language (e.g., "en-US", "es", "multi") |
+
+Any custom variables you've defined in Global Variables are also available directly (e.g., `customer_tier`, `is_premium`).
+
+**Available imports:** `json`, `httpx`, `asyncio`
+
+**Timeout:** 3 seconds (falls back to LLM's choice on timeout or error)
+
+**Return format:**
+- Return a dict with `store_updates` containing `reason`, `phone_number`, and optionally `ivr_input` to override
+- Return `{"store_updates": {}}` to use the LLM's selected reason
+- The `reason` value must match a configured transfer reason name
+
+**Example:**
+
+```python
+# Route SF area code callers to SF office
+if from_number and from_number.startswith("+1415"):
+    return {
+        "store_updates": {
+            "reason": "sf_office",
+            "phone_number": "+14155551234",
+        }
+    }
+
+# Use LLM's default choice
+return {"store_updates": {}}
+```
+
+## Inactivity
+
+Manage how your agent responds to periods of user inactivity:
+
+- **Enable inactivity flow:** When enabled, the agent will address inactive conversations in the order provided.
+- **Steps:** Define a sequence of messages or actions when users go quiet
+- **Wait time since last message:** Duration of inactivity since the last inactivity message the agent should wait until executing the next step
+- **Close conversation:** Automatically end conversations after inactivity steps complete
+
+![Inactivity Gi](/Docs/doc-gifs/Inactivity.gif)
+
+## Voice hangups
+
+Specify when the agent should end the conversation:
+
+- **Enable voice hangups:** When enabled, the agent can end the call
+- **Reasons:** Specific reasons that the agent should consider to hangup
+- **Internal tag:** Tag used to filter and find tickets of this type on the dashboard
+
+![Voicehangups Gi](/Docs/doc-gifs/Voicehangups.gif)
+
+## Speech
+
+Control the agents speech configuration:
+
+- **Language:** The agent's language. Available options include:
+  - English (US)
+  - English (UK)
+  - English (India)
+  - Spanish (Latin America)
+  - Spanish (Spain)
+  - French
+  - Chinese
+  - German
+  - Hindi
+  - Japanese
+  - Portuguese (Portugal)
+  - Portuguese (Brazil)
+  - Russian
+  - Italian
+  - Korean
+  - Dutch
+  - Polish
+- **Multilingual languages:** For advanced agents with multilingual capabilities:
+  - Multilingual (10\+ languages)
+
+    <Note>
+      Languages are not limited to this list. The configuration currently reflects **tested** languages available for our agents. If you would like a language that is not on this list, please contact a member of the Giga_ML team.\_
+    </Note>
+- **Boosted words:** Words that you agent will prioritize understanding during conversations. This is especially useful for similar words or less common words known by LLMs.
+
+![Speech Gi](/Docs/doc-gifs/Speech.gif)

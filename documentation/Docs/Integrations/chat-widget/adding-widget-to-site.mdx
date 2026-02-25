@@ -1,0 +1,75 @@
+---
+title: "Adding the widget to your site"
+description: "To add the chat widget to your website, follow these steps"
+---
+
+## For static websites (HTML)
+
+1. Add the configuration script in the `<head>` or `<body>` section of your HTML:
+
+   ```javascript
+   <script>
+     window.CHAT_WIDGET_CONFIG = {
+       agent_template_id: "YOUR_AGENT_TEMPLATE_ID",
+       company_name: "Your Company",
+       // Add other required configuration options
+     };
+   </script>
+   ```
+2. Add the widget script right after your configuration:
+
+   ```javascript
+   <script src="https://widget.gigaml.com/inject-gigaml.js" defer></script>
+   ```
+
+## For React applications
+
+1. Create a component for the chat widget
+
+   ```javascript
+   import { useEffect } from 'react';
+   
+   const ChatWidget = () => {
+     useEffect(() => {
+       if (typeof window === "undefined") return;
+       
+       // Configure the widget
+       window.CHAT_WIDGET_CONFIG = {
+         agent_template_id: "YOUR_AGENT_TEMPLATE_ID",
+         company_name: "Your Company",
+         // Add other required configuration options
+       };
+       
+       // Load the script
+       const script = document.createElement('script');
+       script.src = "https://widget.gigaml.com/inject-gigaml.js";
+       script.defer = true;
+       document.head.appendChild(script);
+       
+       // Clean up on unmount
+       return () => {
+         if (script.parentNode) {
+           document.head.removeChild(script);
+         }
+       };
+     }, []);
+     
+     return null; // This component doesn't render anything
+   };
+   
+   export default ChatWidget;
+   ```
+2. Import and use the component in your layout or main component
+
+   ```javascript
+   import ChatWidget from './ChatWidget';
+   
+   const App = () => {
+     return (
+       <div>
+         {/* Your app content */}
+         <ChatWidget />
+       </div>
+     );
+   };
+   ```

@@ -1,0 +1,556 @@
+[
+  {
+    "id": "insight_ab67defa-114c-4716-b34c-50389ead3bcb",
+    "runs": [
+      {
+        "id": "insight_run_d3d63249-f3eb-4f55-85ed-99ffd6375941",
+        "insight": "insight_ab67defa-114c-4716-b34c-50389ead3bcb",
+        "insight_name": "Resolution Rate Improvement (Voice)",
+        "ticket_medium": "voice",
+        "improvement_direction": "decrease",
+        "ticket_statistics": {
+          "total_examined": 1685,
+          "tickets_with_signal": 595,
+          "percentage_with_signal": 35.311572700296736
+        },
+        "noise_ticket_ids": null,
+        "created_at": "2025-06-16T02:22:42.546720Z",
+        "items": [
+          {
+            "id": "insight_run_item_355cd393-b464-42d5-b436-fe96234c4877",
+            "title": "AI Verification and FAQs for Existing Bookings",
+            "description": "A significant number of transfers are due to the AI's inability to access or discuss details of existing reservations. Implementing capabilities for AI to verify bookings and answer common questions will improve first-contact resolution for these common inquiries.",
+            "ticket_ids": [],
+            "action_items": [
+              "Integrate AI with the reservation system for secure, read-only access to booking details (e.g., dates, room type, status, confirmation number).",
+              "Design AI conversational flows for user authentication (e.g., using confirmation number and last name) to retrieve specific existing reservation information.",
+              "Populate AI knowledge base with answers to frequently asked questions and relevant policies concerning existing reservations (e.g., check-in/out times, included amenities, cancellation policy lookup based on booking)."
+            ],
+            "expected_improvement": 16.6,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-16T02:22:42.551912Z"
+          },
+          {
+            "id": "insight_run_item_36398cf4-8f6f-43e4-b52c-34b71d549985",
+            "title": "AI Protocol for Lost and Found Inquiries",
+            "description": "Many transfers to security are for lost and found. Implementing an AI protocol to provide information and gather initial details about lost items can reduce unnecessary transfers and streamline the process for guests and security.",
+            "ticket_ids": [],
+            "action_items": [
+              "Document standard lost and found procedures (e.g., how to report, what information is needed, security desk location/hours) for AI access.",
+              "Design AI conversation flows to collect essential lost item details (item description, last seen location/time, guest contact information) before any transfer.",
+              "Define clear escalation paths: AI provides information and collects details first, then transfers to security if direct human intervention is still required or explicitly requested by the guest."
+            ],
+            "expected_improvement": 2.6,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-16T02:22:42.558948Z"
+          },
+          {
+            "id": "insight_run_item_69b1d5d0-3a90-4c04-bc8f-f4cf04c9261b",
+            "title": "Expedite Transfers for Insistent Human Agent Requests",
+            "description": "Many transfers occur because users explicitly and repeatedly demand a human agent, expressing frustration with AI interaction. Current AI behavior of persistent questioning before transfer can be improved by a policy that allows for quicker, more empathetic transfers upon clear user insistence.",
+            "ticket_ids": [],
+            "action_items": [
+              "Implement a policy to transfer to a human agent after a user makes two explicit requests or expresses clear unwillingness to interact with the AI.",
+              "Train AI to detect keywords and sentiment indicating strong preference for human interaction (e.g., 'real person', 'not a bot', frustration) to trigger an earlier offer to transfer.",
+              "Revise AI scripts to acknowledge user preference for human assistance and initiate transfer more gracefully, reducing repetitive questioning for a 'reason' when the user is resistant."
+            ],
+            "expected_improvement": 1.7,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-16T02:22:42.560143Z"
+          },
+          {
+            "id": "insight_run_item_4e9c0085-40c1-45aa-a568-adfc83a1dcf8",
+            "title": "Automate In-Room Dining Order Intake",
+            "description": "The AI currently transfers all guest requests to place in-room dining orders due to a lack of capability to process them. Enabling the AI to directly take basic food and beverage orders would significantly reduce transfers to the room service team and enhance guest convenience.",
+            "ticket_ids": [],
+            "action_items": [
+              "Integrate the AI platform with the existing in-room dining order management system.",
+              "Develop AI conversational scripts and logic to accurately capture order details, including items, quantities, room number, and any special requests.",
+              "Train the AI on the full in-room dining menu, including item availability, pricing, and customization options, and implement a pilot program for testing and refinement."
+            ],
+            "expected_improvement": 1.4,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-16T02:22:42.560686Z"
+          }
+        ]
+      },
+      {
+        "id": "insight_run_e1ccc94c-a1d0-4b5b-9b30-f13e74200ff1",
+        "insight": "insight_ab67defa-114c-4716-b34c-50389ead3bcb",
+        "insight_name": "Resolution Rate Improvement (Voice)",
+        "ticket_medium": "voice",
+        "improvement_direction": "decrease",
+        "ticket_statistics": {
+          "total_examined": 62,
+          "tickets_with_signal": 0,
+          "percentage_with_signal": 0
+        },
+        "noise_ticket_ids": null,
+        "created_at": "2025-06-17T00:24:14.528761Z",
+        "items": []
+      },
+      {
+        "id": "insight_run_48410573-6c32-49b8-9f61-47dc5961345a",
+        "insight": "insight_ab67defa-114c-4716-b34c-50389ead3bcb",
+        "insight_name": "Resolution Rate Improvement (Voice)",
+        "ticket_medium": "voice",
+        "improvement_direction": "decrease",
+        "ticket_statistics": {
+          "total_examined": 1868,
+          "tickets_with_signal": 951,
+          "percentage_with_signal": 50.91006423982869
+        },
+        "noise_ticket_ids": null,
+        "created_at": "2025-06-18T22:29:15.424874Z",
+        "items": [
+          {
+            "id": "insight_run_item_30beca4a-4fb6-4f02-b02a-9ef6e95ddbe8",
+            "title": "Automate Reservation Modifications, Cancellations, and Rewards Bookings",
+            "description": "A significant volume of transfers occurs because the AI cannot manage existing reservations (modify, cancel, confirm) or handle specialized Rio Rewards bookings. Enabling the AI with these capabilities would allow for instant resolution of these common requests, reducing the need for human intervention.",
+            "ticket_ids": [],
+            "action_items": [
+              "Develop and integrate an API for the AI to securely access and modify the hotel's reservation system.",
+              "Implement logic for the AI to handle standard reservation modifications, cancellations, and confirmations, including verifying customer identity.",
+              "Expand AI capabilities to manage Rio Rewards bookings, including checking member status, viewing available offers, and processing redemptions for comped or discounted nights."
+            ],
+            "expected_improvement": 29,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-18T22:29:15.429793Z"
+          }
+        ]
+      },
+      {
+        "id": "insight_run_49fe2d6d-20d8-4fcc-b206-0ce8881a2b3e",
+        "insight": "insight_ab67defa-114c-4716-b34c-50389ead3bcb",
+        "insight_name": "Resolution Rate Improvement (Voice)",
+        "ticket_medium": "voice",
+        "improvement_direction": "decrease",
+        "ticket_statistics": {
+          "total_examined": 1887,
+          "tickets_with_signal": 959,
+          "percentage_with_signal": 50.82140964493905
+        },
+        "noise_ticket_ids": null,
+        "created_at": "2025-06-18T22:52:50.586508Z",
+        "items": [
+          {
+            "id": "insight_run_item_74008e52-b560-4f1d-868e-19ab0e376d75",
+            "title": "Automate Existing Reservation and Rewards Member Inquiries",
+            "description": "A large volume of transfers are caused by the AI's inability to handle inquiries about existing reservations or book rooms for Rio Rewards members. Empowering the AI with access to reservation and rewards systems will enable it to resolve these common, high-volume requests directly.",
+            "ticket_ids": [],
+            "action_items": [
+              "Integrate the AI with the hotel's reservation management system and the Rio Rewards member database.",
+              "Develop AI capabilities to securely look up reservation details by confirmation number, name, or phone number, and to view member-specific offers.",
+              "Implement AI-driven workflows for simple modifications like date changes or adding guest notes, with clear escalation paths for complex requests."
+            ],
+            "expected_improvement": 27.8,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-18T22:52:50.589412Z"
+          }
+        ]
+      },
+      {
+        "id": "insight_run_9d2de8ee-026f-4011-b2bb-ae21a74f4acb",
+        "insight": "insight_ab67defa-114c-4716-b34c-50389ead3bcb",
+        "insight_name": "Resolution Rate Improvement (Voice)",
+        "ticket_medium": "voice",
+        "improvement_direction": "decrease",
+        "ticket_statistics": {
+          "total_examined": 1952,
+          "tickets_with_signal": 981,
+          "percentage_with_signal": 50.25614754098361
+        },
+        "noise_ticket_ids": null,
+        "created_at": "2025-06-19T00:01:57.275566Z",
+        "items": [
+          {
+            "id": "insight_run_item_c5384f9f-b45c-4086-aeac-ba2e241a55be",
+            "title": "Automate Hotel Reservation Inquiries and Modifications",
+            "description": "The AI currently transfers all inquiries related to making, checking, or canceling hotel reservations because it lacks the necessary tools and permissions. Empowering the AI with secure access to the reservation system would allow it to handle these high-volume, routine requests directly, significantly reducing the need for human intervention.",
+            "ticket_ids": [],
+            "action_items": [
+              "Develop and integrate a secure API that allows the AI to look up, confirm, and cancel existing hotel reservations using customer details.",
+              "Implement logic and API endpoints for the AI to handle new bookings for Rio Rewards members, including checking rates and applying benefits.",
+              "Update AI dialogue flows and knowledge base with policies for reservation modifications, such as cancellation fees and change rules, to guide users."
+            ],
+            "expected_improvement": 29.1,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-19T00:01:57.278788Z"
+          }
+        ]
+      },
+      {
+        "id": "insight_run_dd0b24d7-ccb0-4e8d-a96e-9bdb4d9d0c8d",
+        "insight": "insight_ab67defa-114c-4716-b34c-50389ead3bcb",
+        "insight_name": "Resolution Rate Improvement (Voice)",
+        "ticket_medium": "voice",
+        "improvement_direction": "decrease",
+        "ticket_statistics": {
+          "total_examined": 2222,
+          "tickets_with_signal": 898,
+          "percentage_with_signal": 40.41404140414041
+        },
+        "noise_ticket_ids": null,
+        "created_at": "2025-06-23T19:55:12.075242Z",
+        "items": [
+          {
+            "id": "insight_run_item_dd8a4248-e672-4627-a4ea-95495cf1ed4e",
+            "title": "Enable AI Existing-Reservation Handling",
+            "description": "Nearly every ticket in this cluster was transferred because policy forbids the AI from confirming, changing, or cancelling existing reservations. These are high-volume, routine requests that could be automated with basic reservation-lookup and edit capabilities, reducing transfers dramatically.",
+            "ticket_ids": [],
+            "action_items": [
+              "Introduce new tools: get_reservation_details(), modify_reservation(), cancel_reservation() with required inputs (confirmation #, last name, dates) and success/error responses.",
+              "Amend policy section \"Existing or Group Reservations\" to allow AI to use the above tools for individual (under-10 rooms) bookings; keep group reservations (10+ rooms) as transfer-only.",
+              "Create a concise call flow for existing reservations (verify identity, perform lookup, offer confirm/modify/cancel options) and add examples to policy training set."
+            ],
+            "expected_improvement": 15.1,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.078640Z"
+          },
+          {
+            "id": "insight_run_item_255c0dcb-d10e-4580-861e-eec317706572",
+            "title": "Add clear script for \"live person\" requests",
+            "description": "Many transfers occur after prolonged loops where guests repeatedly say “customer service,” “operator,” or “live person.”  The current policy only says *not* to transfer without a reason, but gives no guidance on how to convert these callers or when to quit asking.  Adding a short capability-statement script and a fixed two-attempt rule will either keep the guest engaged (reducing needless transfers) or end the friction quickly.",
+            "ticket_ids": [],
+            "action_items": [
+              "Insert under General Transfer Policy: after first request for a live agent, reply once with: \"I can immediately help with new room bookings, housekeeping, bell desk, late checkout and most hotel questions. Would you like help with one of those now?\"",
+              "Add new rule: If the guest still refuses or repeats the live-person request after TWO clarification attempts, call transfer_conversation(reason=\"user_requested\"). Do not continue looping.",
+              "Update training examples in policy appendix to show the 2-step capability script and transfer decision, so the AI consistently follows the new flow."
+            ],
+            "expected_improvement": 2.9,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.086085Z"
+          },
+          {
+            "id": "insight_run_item_328c71be-3a8c-458d-8536-ea4efb09806e",
+            "title": "Add Rio Rewards FAQs & Transfer Rule",
+            "description": "Agents transfer after submitting Rio Rewards redemption because guests ask routine follow-up questions (confirmation timeline, booking details).  Policy already says FAQ inquiries should be handled, but it lacks Rio Rewards information, so agents think they must transfer.  Supplying clear FAQs and explicitly categorizing post-redemption questions as FAQs will let agents answer and keep the call, reducing transfers.",
+            "ticket_ids": [],
+            "action_items": [
+              "Insert a “Rio Rewards Redemption FAQ” section into the knowledge base covering: email confirmation timeframe, how comps are applied, how to modify/cancel, phone/email follow-up expectations, and common offer limitations.",
+              "Amend General Transfer Policy to state: “Questions about the Rio Rewards redemption process or complimentary room offers are FAQs; do NOT transfer unless guest insists after answers are provided.”",
+              "Add sample response snippets in policy for common Rio Rewards follow-up questions so agents can confidently address them without escalation."
+            ],
+            "expected_improvement": 1,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.088330Z"
+          },
+          {
+            "id": "insight_run_item_90daa903-73ff-4779-918a-7f65b814f260",
+            "title": "Embed Fire-Alarm Safety Script",
+            "description": "Agents immediately transfer alarm–related calls because policy lacks approved guidance. Adding a concise, approved fire-alarm safety script would let the AI give clear evacuation instructions and answer basic “why is the alarm sounding?” questions, reducing needless transfers while still escalating true emergencies.",
+            "ticket_ids": [],
+            "action_items": [
+              "Add new FAQ section \"Fire/Alarm Procedures\" with scripted response: instruct guests to leave via stairs, avoid elevators, follow posted exits, and contact 911 for life-threatening situations.",
+              "Update Security & Lost & Found policy: require agent to deliver the scripted guidance first; transfer to security only if guest requests more help or reports additional safety issues.",
+              "Train model with clarifying question flow (\"Do you see smoke or fire?\") so agent can determine if scripted guidance suffices or security transfer is still needed."
+            ],
+            "expected_improvement": 0.9,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.089275Z"
+          },
+          {
+            "id": "insight_run_item_68700db7-d407-44b5-9431-ae3145be1878",
+            "title": "Add AI-led Guest Complaint Intake Flow",
+            "description": "17 transfers stem from guests wanting to \"speak to the front desk/manager\" solely to lodge a complaint. The current policy lacks any complaint-handling procedure, so the agent can only transfer after asking for a reason. Equipping the AI with a clear complaint-intake flow and a dedicated tool would let it record details and route them to Guest Relations, eliminating most transfers in this cluster.",
+            "ticket_ids": [],
+            "action_items": [
+              "Create new policy section \"Guest Complaint Handling\" that instructs agents to collect guest name, contact method, room/tower (if in-house), stay dates (if past), and a short description, then call `submit_complaint()`.",
+              "Implement backend tool `submit_complaint(guestName, contact, roomNumber, stayDates, issueDescription)` that emails/logs the complaint for management follow-up within 24-48 hours.",
+              "Amend General Transfer Policy: for complaint requests, follow the new flow first; only use `transfer_conversation(reason=\"frontdesk\")` if the guest refuses the intake or explicitly insists on live conversation after intake attempt."
+            ],
+            "expected_improvement": 0.8,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.089914Z"
+          },
+          {
+            "id": "insight_run_item_efc8f8c9-cd88-4903-bcd4-6d3440d1a329",
+            "title": "Add Standard Checkout Handling Flow",
+            "description": "Many transfers occur because guests simply want to check-out (or fix a checkout error) and the policy gives no procedure or tool for the AI to finish or confirm checkout.  Equipping the agent to process or acknowledge standard checkout—similar to the late-checkout flow—would let the AI resolve these calls instead of routing them to the front desk.",
+            "ticket_ids": [],
+            "action_items": [
+              "Create a `process_checkout()` API (or expose existing PMS checkout endpoint) that marks the room as checked-out and returns folio/balance data if needed.",
+              "Add a “Standard Checkout” call-flow section to the policy: collect guest name, tower, room #; confirm no minibar balance; call `process_checkout()`; provide confirmation and deposit-release timeline.",
+              "Update General Transfer Policy: if the guest’s need is standard checkout or checkout correction and the AI can use `process_checkout()`, do NOT transfer—complete in call or, for correction disputes, route to `billing` instead of `frontdesk`."
+            ],
+            "expected_improvement": 0.7,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.090713Z"
+          },
+          {
+            "id": "insight_run_item_7c640aae-db8b-4c88-8a96-82dc0b8d4079",
+            "title": "Enable AI-led restaurant reservations",
+            "description": "Every ticket in this cluster was transferred solely because guests wanted simple reservations at on-property restaurants (Hash House a Go Go, VooDoo Steak/Lounge, Kang’s Kitchen, etc.).  The current policy forces an immediate transfer, even though the data needed to book (date, time, party size, contact info) is straightforward.  Adding a lightweight booking tool and policy flow would let the AI fulfill these frequent, repetitive requests without human hand-offs, sharply reducing transfers.",
+            "ticket_ids": [],
+            "action_items": [
+              "Introduce `create_restaurant_reservation()` tool (fields: restaurantName, partySize, dateTime, guestName, phone, email, specialRequests).",
+              "Add new policy section: \"For Hash House a Go Go, VooDoo Steak, VooDoo Lounge, Kang’s Kitchen reservations with parties ≤10, collect booking details then call create_restaurant_reservation(); transfer only if tool fails or party >10.\"",
+              "Update transfer reasons list to include `voodoo_lounge` and modify guidance: use restaurant-specific reason only if reservation tool unavailable or error occurs."
+            ],
+            "expected_improvement": 0.6,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.091329Z"
+          },
+          {
+            "id": "insight_run_item_9a16454d-221d-409b-8ca8-d25c6c76d4da",
+            "title": "Mandate billing tool before live transfer",
+            "description": "Agents are immediately transferring callers who mention billing despite the existing request_billing() flow, leading to avoidable escalations. Clarifying the policy to require use of the billing workflow first—and giving agents a concise script to reassure guests—will allow AI to resolve most billing inquiries without human hand-offs.",
+            "ticket_ids": [],
+            "action_items": [
+              "Add to General Transfer Policy: \"If the issue involves charges, refunds, receipts, or any billing concern, the agent MUST complete the Billing Requests call-flow and submit request_billing() before considering transfer. Transfer only if the guest explicitly refuses to provide any details after two clarification attempts.\"",
+              "Insert canned reassurance script in Billing Requests section: \"Our billing specialists resolve issues fastest when we log the details for them. May I collect a brief description and your preferred contact?\" to reduce repeated \"customer service\" loops.",
+              "Update agent training examples to show handling of callers asking for \"VIP\", \"agent\", or \"customer service\" about a bill—demonstrating collection of contact info and successful request_billing() submission instead of transfer."
+            ],
+            "expected_improvement": 0.6,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.091870Z"
+          },
+          {
+            "id": "insight_run_item_2e26cc59-3b64-4d28-8be8-34637ce7269f",
+            "title": "Stop Transfers for New Reservations",
+            "description": "Agents are ignoring the override that forbids transferring new-reservation calls, giving in whenever guests ask for a “real person.” This causes unnecessary escalations even though the AI can fully complete the booking flow. Clarifying and enforcing the policy will keep these calls self-service and improve conversion rates.",
+            "ticket_ids": [],
+            "action_items": [
+              "Amend Overrides section: \"If the caller’s need is a NEW reservation, the AI must complete the full create_reservation flow even if the caller explicitly requests a live agent; only transfer if the caller refuses to supply required info after three direct prompts or an API error occurs.\"",
+              "Add scripted reassurance block to Reservation flow (e.g., \"I can lock in your rate immediately—let’s start with your check-in date.\") so agents have clear language to retain the caller.",
+              "Implement QA flag: auto-detect transfers with reason 'frontdesk' where user intent matches new reservation; surface weekly report for agent retraining and policy compliance."
+            ],
+            "expected_improvement": 0.6,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.092714Z"
+          },
+          {
+            "id": "insight_run_item_4c94c0f9-5d39-42d7-be9b-a25e9cb9f602",
+            "title": "Create Lost & Found Intake Flow",
+            "description": "All tickets in this cluster were auto-transferred because policy forces any lost-item inquiry to security. Adding a dedicated Lost & Found flow (like housekeeping/facilities) would let the AI collect item details and submit them directly, eliminating most transfers and speeding guest help.",
+            "ticket_ids": [],
+            "action_items": [
+              "Add `request_lost_found()` tool (fields: guestName, contactMethod, itemDescription, lastSeenLocation, dateTimeLost, roomNumber, towerName) and document success reply handling.",
+              "Insert new \"Lost & Found Requests\" section in policy: outline questions to ask, data to collect, when to transfer (e.g., emergencies) and prohibit immediate transfer by default.",
+              "Retrain/refresh agent prompts to follow the new Lost & Found flow; update General Transfer Policy to remove mandatory transfer to security for standard lost-item reports."
+            ],
+            "expected_improvement": 0.5,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.093669Z"
+          },
+          {
+            "id": "insight_run_item_0f814335-7406-4191-bded-d3ad42c0c712",
+            "title": "Eliminate extra dialogue before security transfer",
+            "description": "Tickets show the agent tells the guest it will transfer to security, then asks \"Hey are you still there?\" and only on the next turn executes the transfer. This redundant exchange slows the hand-off without adding value and can frustrate callers seeking urgent help. Making the transfer in the same turn that the request is recognized will shorten calls and improve guest experience.",
+            "ticket_ids": [],
+            "action_items": [
+              "Add to General Transfer Policy: \"If reason = security, call transfer_conversation(reason=\"security\") in the SAME response immediately after acknowledging the request; do not wait for further user input.\"",
+              "Retrain dialogue model with examples that combine the acknowledgement and transfer function call in one assistant turn, removing filler like \"Hey are you still there?\"",
+              "Implement automated QA check that flags any security requests where a message occurs between the acknowledgement and the transfer function call."
+            ],
+            "expected_improvement": 0.5,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.094198Z"
+          },
+          {
+            "id": "insight_run_item_c8afd8e2-75dc-48f8-9f65-432a9aac6414",
+            "title": "Equip AI for Pre-Qualifying Group Sales",
+            "description": "All tickets in this cluster were transferred because the agent lacked any information or workflow for basic group/event inquiries (room blocks, meeting-space sizes, pricing). Adding a lightweight FAQ and lead-capture flow would let the AI answer common questions and gather event details before passing them to sales, cutting transfers and hold-times.",
+            "ticket_ids": [],
+            "action_items": [
+              "Insert a “Group Sales FAQ” section into policy with capacities, square footage, and starting rental/room-block price ranges for top meeting spaces.",
+              "Create new tool `submit_group_sales_lead(guestName, contact, eventDates, attendees, eventType, notes)` so the AI can capture key details and forward them to the sales CRM/email.",
+              "Amend General Transfer Policy: allow agent to use the new FAQ and lead-capture flow first; only invoke `transfer_conversation(reason=\"group_sales\")` if caller insists on live rep or needs complex quote."
+            ],
+            "expected_improvement": 0.5,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.094773Z"
+          },
+          {
+            "id": "insight_run_item_30db14b0-cd27-4dab-b5e3-de895615c336",
+            "title": "Add TV Troubleshooting & Facilities Codes",
+            "description": "Tickets are transferred whenever guests need help casting or report a non-working TV because the policy has no troubleshooting steps and the Facilities list lacks TV-related request types. Equipping the agent with basic casting instructions and valid Facilities codes for TV repairs would let it resolve or correctly log these issues without human escalation.",
+            "ticket_ids": [],
+            "action_items": [
+              "Create a “TV & Casting Troubleshooting” FAQ section (how to cast from iOS/Android, select Chromecast input, common fixes) and add it to the policy’s General Information.",
+              "Extend Facilities Request Types list to include entries like “Repair/Replace- Television Not Working”, “Repair/Replace- Television No Channels”, and “Repair/Replace- TV Remote” so the agent can submit requests instead of transferring.",
+              "Amend General Transfer Policy: agent must attempt listed troubleshooting steps and, if unresolved, submit the appropriate Facilities request before using transfer_conversation(\"casting_questions\")."
+            ],
+            "expected_improvement": 0.5,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.095331Z"
+          },
+          {
+            "id": "insight_run_item_7541bc4c-52ea-40ce-ba9b-4c913bd4c774",
+            "title": "Add Rio Rewards Number Lookup Tool",
+            "description": "All transfers stem from validation failure when callers don’t know their Rio Rewards membership number. Giving the agent a lookup tool would let it retrieve the number with name + contact info and complete the rio_rewards_redemption without human hand-off.",
+            "ticket_ids": [],
+            "action_items": [
+              "Create `lookup_rio_rewards_number(firstName,lastName,email,phoneNumber)` tool returning `rioRewardsNumber` or “not found”.",
+              "Amend Rio Rewards redemption flow: if user says they’re a member but lacks the number, agent must first call the lookup tool; on success continue redemption, on failure offer non-member booking.",
+              "Update policy section \"Rio Rewards Member\" to require membership lookup before transferring, removing the need to escalate purely for missing numbers."
+            ],
+            "expected_improvement": 0.5,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.095846Z"
+          },
+          {
+            "id": "insight_run_item_3ff2e48b-6cd3-408c-a8ad-b727c0af17da",
+            "title": "Implement Room Change Request Flow",
+            "description": "All tickets were transferred because the agent cannot process in-house room change requests; current policy offers no flow or tool for this common need. Creating a dedicated, scripted flow (similar to housekeeping/facilities) and corresponding API will let the AI collect required details and submit the request without human transfer, cutting these escalations dramatically.",
+            "ticket_ids": [],
+            "action_items": [
+              "Add a “Room Change Request” section to policy: collect guest name, room #, tower, reason for move, preferred room type/floor, best contact method, then confirm availability expectations.",
+              "Introduce `request_room_change()` API (or reuse an existing front-desk task system) and instruct agent to call it after gathering data; only transfer if the tool errors or guest explicitly demands live staff.",
+              "Expand General Transfer Policy to state: for room change or room-location issues, follow the new flow first; include KB directions to towers/elevators so agent can assist guests who are simply lost without transferring."
+            ],
+            "expected_improvement": 0.5,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.097965Z"
+          },
+          {
+            "id": "insight_run_item_2985be2e-3aa9-4c8b-81b3-bea4c3a5171f",
+            "title": "Integrate Room-Service Ordering Capability",
+            "description": "Every ticket in this cluster was transferred only because the policy forbids the AI from taking in-room dining or to-go orders. Adding a structured ordering tool and call flow would let the agent complete these requests directly, eliminating an entire transfer category.",
+            "ticket_ids": [],
+            "action_items": [
+              "Define and deploy a `place_room_service_order()` tool (inputs: guestName, roomNumber, towerName, items[{menuItemId, qty, notes}], desiredDeliveryTime, paymentMethod) that submits orders to the kitchen/POS.",
+              "Amend General Transfer Policy: remove routine food orders from `room_service` transfer reason; require AI to collect order details and invoke the new tool, transferring only for escalations (e.g., payment failure).",
+              "Insert a “Room Service Order Flow” section in policy (hours, menu retrieval via `get_menu()` tool, allergy/special-request questions, upsell scripting) and train agents on its usage."
+            ],
+            "expected_improvement": 0.4,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.098872Z"
+          },
+          {
+            "id": "insight_run_item_6f666db2-23dd-493a-869a-1862a0acaeda",
+            "title": "Add Discount & Local Info FAQs",
+            "description": "Many transfers occurred when guests asked about military/local discounts, Penn & Teller gift-shop details, or nearby grocery stores—topics missing from the policy. By explicitly clarifying discount availability and adding basic local/retail information, the AI could resolve these inquiries instead of sending callers to the front desk.",
+            "ticket_ids": [],
+            "action_items": [
+              "Insert FAQ: \"Does Rio offer military, local or resort-fee-waiver discounts?\" Answer: “At this time Rio Las Vegas does not offer separate military or local resident discounts; standard promotions and Rio Rewards offers apply, and resort fees cannot be waived.”",
+              "Add “Show Ticket Discounts” FAQ covering hotel-guest 50 % discount exclusions and confirmation that no additional military/local discounts are offered for shows.",
+              "Create new \"Nearby & Retail Info\" section with: a) Penn & Teller Gift Shop location/hours and note no direct phone line, b) list of nearest grocery/pharmacy options with distance/directions so agent can answer common proximity questions."
+            ],
+            "expected_improvement": 0.3,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.099358Z"
+          },
+          {
+            "id": "insight_run_item_9f001b95-cb53-4d19-b643-b67fce4277f7",
+            "title": "Route refund inquiries to Billing flow",
+            "description": "Agents are routinely transferring callers who ask for refunds even though the policy already includes a Billing Requests flow that covers “Refund Inquiries.”  This mismatch causes unnecessary hand-offs and longer resolution times.  Making refunds explicitly part of the Billing flow and reminding agents not to transfer such calls will let the AI collect details and submit `request_billing()` without human escalation.",
+            "ticket_ids": [],
+            "action_items": [
+              "Add to Billing Requests section: “Refund requests/approvals are handled with this flow – do NOT transfer; gather info and call request_billing().”",
+              "Amend General Transfer Policy: “If the guest mentions ‘refund’ or ‘refund approval,’ follow Billing Request flow; do not use transfer_conversation.”",
+              "Update intent-recognition training/examples to map keywords like “refund,” “refunds,” “money back,” “charge reversal” to the Billing Request path."
+            ],
+            "expected_improvement": 0.3,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.099833Z"
+          },
+          {
+            "id": "insight_run_item_632a3422-1749-4b50-9646-d3ffc07f3b18",
+            "title": "Add Box Office FAQ & Transfer Path",
+            "description": "Many calls are escalated immediately when guests ask about show tickets or box-office details even though most questions are simple (hours, location, discounts).  The current policy has no Box Office FAQ or dedicated transfer reason, so agents default to transferring every inquiry.  Equipping the policy with basic Box Office information and a clear transfer rule will let the AI resolve easy questions and only escalate complex actions like ticket changes or payments.",
+            "ticket_ids": [],
+            "action_items": [
+              "Insert a “Box Office & Show Tickets” FAQ section into General Information (include daily hours, location near casino floor, purchase channels, hotel-guest 50% discount rule, age limits, and website for online sales).",
+              "Create new transfer reason code `box_office` and update General Transfer Policy: use this reason only when the guest needs to purchase, modify, or refund tickets beyond FAQ scope; otherwise handle in-call.",
+              "Add guideline under Core Directives: if guest asks box-office questions, first attempt to answer using new FAQ; transfer only if they explicitly need a purchase/change or insist on speaking with box office."
+            ],
+            "expected_improvement": 0.3,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.100312Z"
+          },
+          {
+            "id": "insight_run_item_c8fe0f65-ff18-48a6-9f1c-ca5effd703a0",
+            "title": "Stop transferring billing inquiries",
+            "description": "Agents consistently route billing questions to the front desk instead of following the existing Billing Requests flow. This contradicts the policy that already provides a `request_billing()` tool, causing unnecessary hand-offs and customer frustration. Explicitly directing agents to handle all billing disputes/charges through the Billing Requests flow will keep more calls within the AI’s scope and speed resolution.",
+            "ticket_ids": [],
+            "action_items": [
+              "Add to General Transfer Policy: \"Billing or charge-related questions must be resolved via the Billing Requests flow; do NOT transfer to front desk.\"",
+              "Add new transfer reason \"billing\" (for tool failures only) and instruct agents to use it instead of \"frontdesk\" when a manual transfer is unavoidable.",
+              "Insert a quick-step checklist under the Billing Requests section reminding agents: 1) ask best contact method, 2) gather reservation/charge details, 3) call `request_billing()` and inform guest of 24-36 hr response."
+            ],
+            "expected_improvement": 0.3,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.100833Z"
+          },
+          {
+            "id": "insight_run_item_670cba74-f362-4b2b-9a2f-902a99c51da7",
+            "title": "Add Check-In Support FAQ & Flow",
+            "description": "Many transfers involve guests struggling with check-in but only needing basic guidance (times, mobile/kiosk steps, ID/deposit rules). The current policy forces an immediate front-desk hand-off because no check-in help is documented. Equipping the agent with clear check-in FAQs and a short troubleshooting flow will let it resolve simple issues and reserve transfers for true front-desk actions.",
+            "ticket_ids": [
+              "call-_+17027777777_6CnyJph7CQjp",
+              "call-_+17027777777_sHoXT4Z9rCfa",
+              "call-_+17027777777_8xbp8NtpVdCX",
+              "call-_+17027777777_vhasMu5dQT6f",
+              "call-_+17027777777_zhzenJ8ncrw9",
+              "call-_+17027777777_7cU5uipvK7we"
+            ],
+            "action_items": [
+              "Add a “Check-In FAQ & Troubleshooting” section to General Information covering: check-in start time, mobile check-in link/steps, kiosk use, required ID & deposit, what to do if room isn’t ready, and early check-in fees.",
+              "Amend General Transfer Policy: before using reason “frontdesk”, the agent must first attempt to answer check-in questions using the new FAQ; transfer only if the guest needs reservation changes or insists after guidance.",
+              "Update Questioning Style rule: when a guest mentions trouble with check-in, ask a yes/no clarifier (e.g., “Is the issue that the kiosk isn’t accepting your confirmation number?”) and then provide the relevant FAQ guidance before deciding on transfer."
+            ],
+            "expected_improvement": 0.3,
+            "category": "other",
+            "improvement_direction": "decrease",
+            "created_at": "2025-06-23T19:55:12.101376Z"
+          }
+        ]
+      }
+    ],
+    "is_amazon_connect": true,
+    "org_id": "da0364c3-44e9-4421-947f-e314f5246e12",
+    "name": "Resolution Rate Improvement (Voice)",
+    "description": "Insight template that surfaces opportunities to reduce abandoned calls and increase first-call/chat/email resolution. It analyses recently abandoned tickets and clusters them to suggest improvements.",
+    "objective": "{}",
+    "created_at": "2025-07-19T19:39:53.618919Z",
+    "updated_at": "2025-08-07T03:23:44.429407Z",
+    "ticket_filter_config": {
+      "type": "static",
+      "elastic_filter": {
+        "type": "static",
+        "elastic_filter": {
+          "session_analysis.resolution_status": ["abandoned"]
+        }
+      }
+    },
+    "ticket_medium": "voice",
+    "sample_size": 50,
+    "agent_template_id": null,
+    "cluster_config": {
+      "enabled": true
+    },
+    "is_active": true,
+    "run_period": "daily",
+    "summarization_prompt": "You are an expert at analyzing customer support conversations.\r\n\r\nTASK:\r\nExtract a concise summary explaining why this ticket was abandoned.\r\n\r\nOUTPUT INSTRUCTIONS:\r\nProvide a brief summary (2-3 sentences) that explains:\r\n- Why the ticket was abandoned\r\n- What policy was missing for the AI agent to resolve the issue. \r\n- Any notable context about the abandoned call\r\n\r\nKeep your response concise and focused only on the abandonment details. If the ticket wasn't abandonment, reply with \"No abandonment detected\".",
+    "improvement_direction": "decrease",
+    "team": "91e39b4c-f627-4893-b7e4-2d94c9cc1718"
+  }
+]

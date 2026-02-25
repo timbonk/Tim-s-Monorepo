@@ -1,0 +1,36 @@
+---
+title: "Single-page application implementation"
+description: "For React, Angular, Vue, or other SPAs"
+---
+
+```python
+// In your main layout component or index file
+useEffect(() => {
+  // Define the configuration
+  window.CHAT_WIDGET_CONFIG = {
+    agent_template_id: "YOUR_AGENT_TEMPLATE_ID",
+    company_name: "Your Company",
+    primary_color: "#000000",
+    primary_text_color: "#ffffff",
+    position: "bottom-right",
+    tagline: "Ready when you are.",
+    icon_url: "https://your-icon-url.com/icon.png",
+    secondary_color: "rgb(245 245 245)",
+    secondary_text_color: "#000000",
+    org_id: "YOUR_ORG_ID" // Optional
+  };
+  
+  // Load the script
+  const script = document.createElement('script');
+  script.src = "https://widget.gigaml.com/inject-gigaml.js";
+  script.defer = true;
+  document.head.appendChild(script);
+  
+  // Clean up on component unmount
+  return () => {
+    if (script.parentNode) {
+      document.head.removeChild(script);
+    }
+  };
+}, []);
+```

@@ -1,0 +1,21 @@
+---
+description: "Here’s how the chat widget is implemented in the Giga application itself, which serves as a reference implementation"
+title: "Implementation example"
+---
+
+```javascript
+useEffect(() => {
+  if (typeof window === "undefined") return;
+  // Ensure environment variables are set on window before script execution
+  window.CHAT_WIDGET_CONFIG = {
+    agent_template_id: "agent_template_6e8a9dd9-5185-4b75-9a10-6a4338c0d97e",
+    company_name: "Giga",
+    tagline: "Ready when you are.",
+    icon_url: "https://gigaml-logo.s3.us-east-1.amazonaws.com/testLogo.png",
+    primary_color: "#000",
+    primary_text_color: "#fff",
+    secondary_color: "rgb(245 245 245)",
+    secondary_text_color: "#000",
+  };
+}, []);
+```

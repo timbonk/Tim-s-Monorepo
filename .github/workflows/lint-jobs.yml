@@ -1,0 +1,36 @@
+name: jobs lint (ruff)
+
+on:
+  pull_request:
+    paths:
+      - 'jobs/**'
+      - '.github/workflows/lint-jobs.yml'
+  push:
+    branches: [ main, dev ]
+    paths:
+      - 'jobs/**'
+      - '.github/workflows/lint-jobs.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-jobs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ruff:
+    name: ruff lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: jobs
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Ruff
+        run: pip install ruff==0.15.2
+
+      - name: Ruff check
+        run: ruff check .

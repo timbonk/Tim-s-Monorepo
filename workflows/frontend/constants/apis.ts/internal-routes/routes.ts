@@ -1,0 +1,15 @@
+export const ACCOUNTS_API_ROUTE: string = 'accounts';
+export const AGENTS_API_ROUTE: string = 'agents';
+export const ANALYTICS_API_ROUTE: string = 'analytics';
+export const ACTIONS_API_ROUTE: string = 'actions';
+export const KNOWLEDGE_PAGE_ROUTE: string = 'knowledge';
+export const KNOWLEDGE_BASE_API_ROUTE: string = 'knowledge_base';
+export const TICKETS_API_ROUTE: string = 'tickets';
+export const MOBILE_NUMBERS_API_ROUTE: string = 'mobile_numbers';
+export const EXTERNAL_API_ROUTE: string = 'external';
+export const STATS_API_ROUTE: string = 'stats';
+export const TAGS_API_ROUTE: string = 'tags';
+export const CUSTOM_FIELDS_API_ROUTE: string = 'custom_fields';
+export const VOICES_API_ROUTE: string = 'voices';
+export const QA_API_ROUTE: string = 'qa';
+export const INTERNAL_API_ROUTE: string = 'internal';

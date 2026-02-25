@@ -1,0 +1,145 @@
+---
+title: "Send Message"
+description: "Send a user message and receive the agent's response"
+---
+
+## Endpoint Details
+
+```
+POST https://agents.gigaml.com/v1/chat/rest/send-message
+
+Response codes:
+200 OK: Message processed successfully
+401 Unauthorized: Invalid API key
+404 Not Found: Session not found
+409 Conflict: Session is being processed or message already processed
+500 Internal Server Error: Server error
+```
+
+## Request Parameters
+
+| Parameter | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| ticket_id | string | Yes | The unique identifier for the conversation session |
+| message | object | Yes | The user message object |
+| store_updates | object | No | Key/value updates applied to the agent variable store before processing the message |
+
+## Message Object
+
+| Parameter | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| message_id | string | Yes | Unique identifier for this message (used for deduplication) |
+| role | string | Yes | Must be `user` |
+| content | content[] | Yes | Array of content objects |
+
+### Content Object
+
+| Parameter | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| type | string | Yes | Content type: `text` |
+| text | string | Yes | The message text content |
+
+## Response Payload
+
+| Parameter | Type | Description |
+| --------- | ---- | ----------- |
+| response_type | enum | Type of response: `message`, `transfer`, or `close` |
+| message | object | The agent's response message |
+
+### Response Type Enum
+
+```python
+class ResponseType(Enum):
+    MESSAGE = "message"   # Normal agent response
+    TRANSFER = "transfer" # Transferring to human agent
+    CLOSE = "close"       # Conversation ended
+```
+
+| Type | Description |
+| ---- | ----------- |
+| `message` | Normal agent response - continue the conversation |
+| `transfer` | Agent is transferring to a human - handle escalation on your end |
+| `close` | Agent is ending the conversation - close the session |
+
+## Example Request
+
+```json
+{
+  "ticket_id": "unique-conversation-id-123",
+  "store_updates": {
+    "user_name": "Alex",
+    "plan_tier": "gold"
+  },
+  "message": {
+    "message_id": "msg-456",
+    "role": "user",
+    "content": [
+      {
+        "type": "text",
+        "text": "How do I reset my password?"
+      }
+    ]
+  }
+}
+```
+
+## Example Responses
+
+**Normal Reply (`message`):**
+```json
+{
+  "response_type": "message",
+  "message": {
+    "message_id": "550e8400-e29b-41d4-a716-446655440000",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "To reset your password, go to Settings > Security > Reset Password. You'll receive a confirmation email."
+      }
+    ]
+  }
+}
+```
+
+**Transfer to Human (`transfer`):**
+```json
+{
+  "response_type": "transfer",
+  "message": {
+    "message_id": "550e8400-e29b-41d4-a716-446655440001",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "I'm transferring you to a specialist who can help with your account issue."
+      }
+    ]
+  }
+}
+```
+
+**Close Conversation (`close`):**
+```json
+{
+  "response_type": "close",
+  "message": {
+    "message_id": "550e8400-e29b-41d4-a716-446655440002",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "I'm glad I could help! Have a great day!"
+      }
+    ]
+  }
+}
+```
+
+## Handling Response Types
+
+Based on the `response_type`, your integration should:
+
+- **`message`**: Display the agent's response and allow the user to continue the conversation
+- **`transfer`**: Display the agent's message, then route the conversation to a human agent
+- **`close`**: Display the agent's message, then call the close-session endpoint to end the session

@@ -1,0 +1,34 @@
+---
+title: "Litmus Simulation API (Beta)"
+description: "Programmatically simulate agent conversations via Litmus. Beta access only."
+sidebarTitle: "Litmus (Beta)"
+---
+
+Litmus lets you programmatically simulate user–agent conversations to validate behavior before promoting changes.
+
+Status: Beta. The API and request/response formats may change.
+
+Access: This API is not enabled by default. For access, reach out to your Giga point of contact.
+
+Key points
+- Server fetches agent configuration for you. Provide either an `agent_id` or an `agent_template_id` to start a session (no need to send full agent config).
+- Sessions expire automatically after 30 minutes of inactivity.
+- Tool response maps can be updated dynamically during a session via `tool_response_map_updates` in `/run-step` calls, allowing you to change canned tool responses mid-conversation without restarting.
+- Rate limits and quotas may apply in Beta.
+
+Endpoints
+- Start Session: `/litmus/start-session` (POST)
+- Run Step: `/litmus/run-step` (POST)
+- End Session: `/litmus/end-session` (POST)
+
+Authentication
+- Standard Bearer auth, same as other APIs: `Authorization: Bearer <API_KEY>`
+
+API reference
+- Start Session: [/API-references/litmus/start-session](/API-references/litmus/start-session)
+- Run Step: [/API-references/litmus/run-step](/API-references/litmus/run-step)
+- End Session: [/API-references/litmus/end-session](/API-references/litmus/end-session)
+
+Notes
+- Code execution and certain tool integrations may be disabled in Beta for safety.
+- For access or questions, contact your Giga point of contact.

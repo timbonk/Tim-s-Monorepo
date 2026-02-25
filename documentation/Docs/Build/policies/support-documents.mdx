@@ -1,0 +1,45 @@
+---
+title: "Supporting Docs"
+description: "Give your agent background information outside of the knowledge base."
+mode: "wide"
+sidebarTitle: "Supporting Docs"
+---
+
+Typically, your agent may need to have additional context or understanding about your business or the subject matter outside of the knowledge base. This may include the name of your business, when it was founded, or other frequently asked questions.
+
+<Note>
+  You may still use the knowledge base to handle these inquiries, but giving your agent background FAQs can reduce latency.
+</Note>
+
+### **Best practices**
+
+- Be explicit and specific with the general information provided
+- Create separate markdown files for every necessary background section
+- Test and iterate based on the agent's performance
+- Do **NOT** dump all your knowledge base documents into this policy
+
+### Example
+
+```
+FREQUENTLY ASKED QUESTIONS
+
+- For emergencies, please hang up and dial 911.
+- Is smoking allowed at the resort? 
+	- We have designated smoking areas throughout the casino, bars, and other areas.
+- Is smoking marijuana permitted? 
+	- State law prohibits use of marijuana in public places. Use is also prohibited in guest suites, consistent with private property regulations. Violations will result in necessary enforcement steps.
+- Do you offer wake up calls? 
+	- No.
+- Do you have a Lost & Found? 
+	- For Lost and Found assistance, please fill out our detailed form to help us locate your item(s).
+- Is there a dress code? 
+	- Shirts and shoes required in all public areas. Hoods, hoodies, and face paintings are prohibited. Management reserves the right to refuse entry to anyone wearing attire deemed inappropriate or offensive.
+- Is parking free? 
+	- Self-parking and valet are complimentary with convenient access from nearby highways.
+- Is there valet parking? 
+	- Valet parking is available and complimentary to all hotel visitors.
+- Does the hotel have electric car charging stations? 
+	- Electric car chargers are available on a limited basis through the Valet services team for a fee.
+- Do you offer oversized vehicle parking? 
+	- Oversized parking is available in a designated area. Please note your parking space and inform the Front Desk upon check-in.
+```

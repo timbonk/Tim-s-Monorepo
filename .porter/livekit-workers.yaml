@@ -1,0 +1,30 @@
+version: v2
+name: livekit-workers
+services:
+  - name: web
+    run: ./run_livekit_worker.sh
+    type: worker
+    instances: 1
+    cpuCores: 4
+    ramMegabytes: 16640
+    terminationGracePeriodSeconds: 600
+    autoscaling:
+      enabled: true
+      minInstances: 5
+      maxInstances: 10
+      gpu: false
+      cpuThresholdPercent: 50
+      memoryThresholdPercent: 50
+      gpuThresholdPercent: 100
+      vramThresholdPercent: 100
+    sleep: true
+    serviceMeshEnabled: false
+build:
+  context: ./
+  method: docker
+  dockerfile: agents/Dockerfile
+env:
+  - key: LIVEKIT_AGENT_OVERRIDE
+    value: staging-livekit-worker
+envGroups:
+  - prod

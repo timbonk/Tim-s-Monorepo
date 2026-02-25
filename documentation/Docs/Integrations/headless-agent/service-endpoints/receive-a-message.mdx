@@ -1,0 +1,46 @@
+---
+title: "Receive a message"
+description: "Receive a user message from an active conversation session."
+---
+
+## Endpoint details
+
+```
+POST https://agents.gigaml.com/webhook/receive-message
+
+Response codes:
+200 OK: Message queued successfully or message already processed
+404 Not Found: Session not found
+401 Unauthorized: Invalid API key
+500 Internal Server Error: Server error
+```
+
+## Request parameters
+
+| Parameter  | Type   | Required | Description                                                |
+| :--------- | :----- | :------- | :--------------------------------------------------------- |
+| ticket_id  | string | Yes      | The identifier for the conversation session                |
+| message_id | string | Yes      | A unique identifier for this message                       |
+| message    | object | Yes      | The message object containing role, content, and timestamp |
+
+## Message object
+
+| Field     | Type            | Required | Description                                      |
+| :-------- | :-------------- | :------- | :----------------------------------------------- |
+| role      | Literal[“user”] | Yes      | The role of the message sender                   |
+| content   | string or array | Yes      | The message content (text or structured content) |
+| timestamp | number          | No       | Unix timestamp in milliseconds                   |
+
+## Example request
+
+```json
+{
+  "ticket_id": "unique-ticket-identifier",
+  "message_id": "unique-message-identifier",
+  "message": {
+    "role": "user",
+    "content": "User's message text",
+    "timestamp": 1742268182058
+  }
+}
+```

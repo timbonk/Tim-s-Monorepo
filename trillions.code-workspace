@@ -1,0 +1,118 @@
+{
+    "folders": [
+        {
+            "name": "trillions",
+            "path": "."
+        }
+    ],
+    "settings": {
+        "cursorpyright.analysis.autoSearchPaths": true,
+        "cursorpyright.analysis.diagnosticMode": "workspace",
+        "cursorpyright.analysis.useLibraryCodeForTypes": true,
+        "files.exclude": {
+            "**/__pycache__": true,
+            "**/*.pyc": true,
+            "**/.pytest_cache": true
+        },
+        "search.exclude": {
+            "**/node_modules": true,
+            "**/venv": true,
+            "**/.venv": true
+        }
+    },
+    "tasks": {
+        "version": "2.0.0",
+        "tasks": [
+            {
+                "label": "giga-support",
+                "type": "shell",
+                "command": "source venv/bin/activate && ENV=local python manage.py runserver",
+                "isBackground": true,
+                "problemMatcher": [],
+                "presentation": {
+                    "reveal": "always",
+                    "panel": "shared"
+                },
+                "options": {
+                    "cwd": "${workspaceFolder}/giga_support"
+                }
+            },
+            {
+                "label": "agents",
+                "type": "shell",
+                "command": "source venv/bin/activate && ENV=local uvicorn main:app --reload --port 8080",
+                "isBackground": true,
+                "problemMatcher": [],
+                "presentation": {
+                    "reveal": "always",
+                    "panel": "shared"
+                },
+                "options": {
+                    "cwd": "${workspaceFolder}/agents"
+                }
+            },
+            {
+                "label": "jobs",
+                "type": "shell",
+                "command": "source venv/bin/activate && ENV=local uvicorn main:fast_api_app --port 8081 --reload",
+                "isBackground": true,
+                "problemMatcher": [],
+                "presentation": {
+                    "reveal": "always",
+                    "panel": "shared"
+                },
+                "options": {
+                    "cwd": "${workspaceFolder}/jobs"
+                }
+            },
+            {
+                "label": "livekit-worker",
+                "type": "shell",
+                "command": "source venv/bin/activate && ENV=local ./run_livekit_worker.sh",
+                "isBackground": true,
+                "problemMatcher": [],
+                "presentation": {
+                    "reveal": "always",
+                    "panel": "shared"
+                },
+                "options": {
+                    "cwd": "${workspaceFolder}/agents"
+                }
+            },
+            {
+                "label": "frontend",
+                "type": "shell",
+                "command": "yarn dev",
+                "isBackground": true,
+                "problemMatcher": [],
+                "presentation": {
+                    "reveal": "always",
+                    "panel": "shared"
+                },
+                "options": {
+                    "cwd": "${workspaceFolder}/workflows/frontend"
+                }
+            },
+            {
+                "label": "Auto-Start All Services",
+                "dependsOn": [
+                    "giga-support",
+                    "agents",
+                    "jobs",
+                    "livekit-worker",
+                    "frontend"
+                ],
+                "problemMatcher": [],
+                "runOptions": {
+                    "runOn": "folderOpen"
+                }
+            }
+        ]
+    }
+}
+
+
+
+
+
+

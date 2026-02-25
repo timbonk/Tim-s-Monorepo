@@ -1,0 +1,211 @@
+openapi: 3.0.0
+info:
+  title: Giga Make Call API
+  description: Initiate outbound voice calls using Giga's AI agents. This endpoint allows you to programmatically make calls to specified phone numbers with customizable agent configuration and initialization values.
+  version: 1.0.0
+  contact:
+    name: Giga Support
+    url: https://gigaml.com
+
+servers:
+  - url: https://agents.gigaml.com
+    description: Production server
+
+security:
+  - bearerAuth: []
+
+paths:
+  /voice/make-call:
+    post:
+      tags:
+        - Outbound Calls
+      summary: Make outbound call
+      description: |
+        Initiate an outbound voice call using Giga's AI agents.
+        
+        **Key Features:**
+        - Specify target phone number and calling number
+        - Configure which agent or agent template to use
+        - Provide initialization values for call context
+        - System waits up to 45 seconds for call to be answered
+        - Call considered failed if in "dialing" state for more than 20 seconds
+        
+        **Requirements:**
+        - Either `agent_id` or `agent_template_id` must be provided
+        - Valid phone numbers in international format
+      operationId: makeCall
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MakeCallRequest'
+            examples:
+              with_agent_id:
+                summary: Make call with specific agent ID
+                description: Use a specific configured agent for the call
+                value:
+                  to_number: "+15551234567"
+                  from_number: "+18005551234"
+                  agent_template_id: "template_sales_001"
+                  initialization_values:
+                    customer_name: "John Doe"
+                    account_id: "ACC12345"
+                    purpose: "follow_up_call"
+              with_agent_template:
+                summary: Make call with agent template
+                description: Use an agent template for the call configuration
+                value:
+                  to_number: "+15559876543"
+                  from_number: "+18005551234"
+                  agent_template_id: "template_sales_001"
+                  initialization_values:
+                    lead_id: "LEAD789"
+                    product_interest: "premium_plan"
+                    priority: "high"
+      responses:
+        '200':
+          description: Call initiated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MakeCallResponse'
+              example:
+                call_id: "a1b2c3d4-5678-90ab-cdef-ghijklmnopqr"
+        '400':
+          description: Bad request - Invalid payload or parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                missing_agent:
+                  summary: Missing agent configuration
+                  value:
+                    error: "Either agent_id or agent_template_id must be provided"
+                invalid_phone:
+                  summary: Invalid phone number format
+                  value:
+                    error: "Invalid phone number format"
+                missing_required:
+                  summary: Missing required fields
+                  value:
+                    error: "to_number and from_number are required"
+        '401':
+          description: Unauthorized - Invalid or missing API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "Invalid or missing API key"
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "An unexpected error occurred"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Include your API key in the Authorization header as "Bearer <your_api_key>"
+
+  schemas:
+    MakeCallRequest:
+      type: object
+      required:
+        - to_number
+        - from_number
+      anyOf:
+        - required: [agent_id]
+        - required: [agent_template_id]
+      properties:
+        to_number:
+          type: string
+          description: The phone number to call (Required)
+          pattern: '^\+\d{10,15}$'
+          example: "+15551234567"
+        from_number:
+          type: string
+          description: The phone number making the call (Required)
+          pattern: '^\+\d{10,15}$'
+          example: "+18005551234"
+        agent_id:
+          type: string
+          description: The ID of the agent that will handle the call (Optional - provide either agent_id or agent_template_id)
+          example: "agent_12345"
+        agent_template_id:
+          type: string
+          description: Template ID for the agent (Optional - provide either agent_id or agent_template_id)
+          example: "template_sales_001"
+        initialization_values:
+          type: object
+          description: |
+            Additional values to initialize the call (Optional).
+            
+            Can include any custom fields relevant to your use case such as:
+            - Customer information
+            - Call context and purpose
+            - Lead or account data
+            - Priority levels
+          additionalProperties: true
+          example:
+            customer_name: "John Doe"
+            account_id: "ACC12345"
+            purpose: "follow_up_call"
+
+    MakeCallResponse:
+      type: object
+      required:
+        - call_id
+      properties:
+        call_id:
+          type: string
+          description: Unique identifier for the call
+          example: "a1b2c3d4-5678-90ab-cdef-ghijklmnopqr"
+
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "Invalid or missing API key"
+        details:
+          type: string
+          description: Additional error details
+          example: "Either agent_id or agent_template_id must be provided"
+
+  examples:
+    SalesCall:
+      summary: Sales outbound call
+      description: Example of making a sales call with lead information
+      value:
+        to_number: "+15551234567"
+        from_number: "+18005551234"
+        agent_template_id: "template_sales"
+        initialization_values:
+          lead_id: "LEAD123"
+          lead_source: "website"
+          product_interest: "enterprise_plan"
+          previous_contact: false
+
+    FollowUpCall:
+      summary: Customer follow-up call
+      description: Example of making a follow-up call to existing customer
+      value:
+        to_number: "+15559876543"
+        from_number: "+18005551234"
+        agent_id: "agent_support_01"
+        initialization_values:
+          customer_id: "CUST456"
+          last_interaction: "2025-06-10"
+          issue_type: "billing_question"
+          priority: "high"

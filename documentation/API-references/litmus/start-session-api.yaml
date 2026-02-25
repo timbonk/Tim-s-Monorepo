@@ -1,0 +1,159 @@
+openapi: 3.0.0
+info:
+  title: Giga Litmus Start Session API (Beta)
+  description: Start a Litmus simulation session. Beta — API surface is subject to change.
+  version: 0.1.0
+  contact:
+    name: Giga Support
+    url: https://gigaml.com
+
+servers:
+  - url: https://api.gigaml.com
+    description: Production server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Include your API key in the Authorization header as "Bearer YOUR_API_KEY"
+  schemas:
+    Message:
+      type: object
+      description: Simplified message structure for simulations
+      properties:
+        role:
+          type: string
+          enum: [user, assistant, tool, system]
+        content:
+          oneOf:
+            - type: string
+            - type: array
+              description: List of content parts (e.g., text blocks)
+              items:
+                type: object
+      required: [role]
+    StartSessionRequest:
+      type: object
+      description: Provide an agent or template identifier. Server fetches configuration.
+      properties:
+        agent_id:
+          type: string
+          description: ID of the agent to simulate
+          example: "1a2b3c4d-1111-2222-3333-abcdefabcdef"
+        agent_template_id:
+          type: string
+          description: ID of the agent template (if simulating from a template)
+          example: "tmpl_98765"
+        transcript:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+          description: Optional pre-seeded messages (before user steps)
+        initialization_values:
+          type: object
+          additionalProperties: true
+          description: Optional initialization values to seed the variable store
+        variable_store_overrides:
+          type: object
+          additionalProperties: true
+          description: Optional overrides applied to the variable store
+        tool_response_map:
+          type: object
+          additionalProperties: {}
+          description: |
+            Optional canned tool responses keyed by a deterministic function-call signature.
+
+            Key format: `<function_name>(<sorted_json_arguments>)`.
+            The JSON inside the parentheses must have keys sorted alphabetically, e.g.
+            `search_docs({"query":"refund policy"})` or
+            `update_order({"items":[{"qty":1,"sku":"B"},{"qty":2,"sku":"A"}],"order_id":"ord_9","urgent":true})`.
+
+            Each value should be the tool's stubbed response. Only `content` and
+            `variable_store` are used by the simulator:
+            - `content` may be a string, or a structured array of content parts
+              (e.g., `[{"type":"text","text":"..."}]`). If an object/array is provided,
+              it will be JSON-encoded internally.
+            - `variable_store` is an optional JSON string of variable-store updates to merge
+              for that tool call (example: `"{\"order_status\":\"delivered\"}"`).
+        real_tool_allow_list:
+          type: array
+          items: { type: string }
+          description: Optional list of tools to execute for real (advanced)
+      oneOf:
+        - required: [agent_id]
+        - required: [agent_template_id]
+    StartSessionResponse:
+      type: object
+      properties:
+        session_id:
+          type: string
+          example: "litmus_0a1b2c3d4e5f6a7b8c9d"
+
+paths:
+  /litmus/start-session:
+    post:
+      tags: [Litmus]
+      summary: Start session (Beta)
+      description: |
+        Starts a new Litmus simulation session for an agent or agent template.
+        Server resolves configuration from `agent_id` or `agent_template_id` — do not send full agent config.
+
+        Note: Litmus is in Beta. Code execution and certain tools may be disabled for safety.
+        For access, contact your Giga point of contact.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartSessionRequest'
+            examples:
+              basic:
+                summary: Minimal request with one canned tool response
+                value:
+                  agent_id: "1a2b3c4d-1111-2222-3333-abcdefabcdef"
+                  transcript: []
+                  tool_response_map:
+                    "search_docs({\"query\":\"refund policy\"})":
+                      content: "No refund policy found for the requested product."
+                  real_tool_allow_list: []
+              structured_content_and_store:
+                summary: Content parts and variable-store updates
+                value:
+                  agent_template_id: "tmpl_98765"
+                  transcript: []
+                  tool_response_map:
+                    "fetch_customer({\"email\":\"alice@example.com\"})":
+                      content:
+                        - type: text
+                          text: "Found customer: alice@example.com (id=cust_123)."
+                      # JSON string; parsed and merged into the session store
+                      variable_store: '{"customer_id":"cust_123","customer_tier":"vip"}'
+                  real_tool_allow_list: []
+              multiple_tools:
+                summary: Multiple canned tools, sorted-args key format
+                value:
+                  agent_id: "1a2b3c4d-1111-2222-3333-abcdefabcdef"
+                  transcript: []
+                  tool_response_map:
+                    "search_docs({\"query\":\"refund policy\"})":
+                      content: "No refund policy found for the requested product."
+                    "update_order({\"items\":[{\"qty\":2,\"sku\":\"A\"},{\"qty\":1,\"sku\":\"B\"}],\"order_id\":\"ord_9\",\"urgent\":true})":
+                      content: { ok: true }
+                      variable_store: '{"last_updated_order_id":"ord_9","urgent":true}'
+                  real_tool_allow_list: ["get_time", "echo_text"]
+      responses:
+        '200':
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartSessionResponse'
+        '400':
+          description: Invalid request
+        '401':
+          description: Unauthorized (invalid or missing X-Litmus-Auth)
+        '500':
+          description: Server error

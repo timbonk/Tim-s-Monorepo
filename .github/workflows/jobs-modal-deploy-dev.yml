@@ -1,0 +1,49 @@
+name: jobs-modal-deploy-dev
+
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - 'jobs/**'
+      - 'shared/**'
+      - 'workflows/frontend/lib/server-blocknote/**'
+      - '.github/workflows/jobs-modal-deploy-dev.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy to Dev
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    defaults:
+      run:
+        working-directory: jobs
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      ENV: "dev"
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.6"
+
+      - name: Install Modal
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: |
+          git config --global url."https://x-access-token:${GH_PAT}@github.com/".insteadOf "https://github.com/"
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Deploy job
+        run: |
+          ./deploy_all.sh
+

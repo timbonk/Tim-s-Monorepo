@@ -1,0 +1,96 @@
+name: gs-tests
+
+on:
+  pull_request:
+    paths:
+      - 'giga_support/**'
+      - 'shared/**'
+      - '.github/workflows/gs-tests.yml'
+  push:
+    branches: [ main, dev ]
+    paths:
+      - 'giga_support/**'
+      - 'shared/**'
+      - '.github/workflows/gs-tests.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gs-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: giga_support unit tests (pytest)
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    defaults:
+      run:
+        working-directory: giga_support
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_DB: giga_support
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d giga_support"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+      elasticsearch:
+        image: docker.elastic.co/elasticsearch/elasticsearch:8.14.3
+        env:
+          discovery.type: single-node
+          xpack.security.enabled: false
+          ES_JAVA_OPTS: -Xms256m -Xmx256m
+        ports:
+          - 9200:9200
+        options: >-
+          --health-cmd="curl -f http://localhost:9200/_cluster/health || exit 1"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+          --health-start-period=30s
+    env:
+      ENV: dev
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION || 'us-east-1' }}
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: '5432'
+      POSTGRES_DB: giga_support
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      ELASTICSEARCH_TEST_HOST: http://localhost:9200
+      DJANGO_SETTINGS_MODULE: giga_support.settings
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: giga_support/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Check for missing migrations
+        run: |
+          python manage.py makemigrations --check --dry-run
+
+      - name: Run migrations
+        run: |
+          python manage.py migrate --noinput
+
+      - name: Run pytest
+        run: |
+          python -m pytest -q -p pytest_django tests

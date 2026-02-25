@@ -1,0 +1,45 @@
+name: analytics service live client tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - 'analytics_service/src/clients/**'
+  pull_request:
+    paths:
+      - 'analytics_service/src/clients/**'
+
+permissions:
+  contents: read
+
+jobs:
+  live-client-tests:
+    name: live client tests
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_REGION: us-east-1
+    defaults:
+      run:
+        working-directory: analytics_service
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: 'yarn'
+          cache-dependency-path: analytics_service/yarn.lock
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile --ignore-engines
+
+      - name: Run live client tests
+        run: npx vitest run src/clients/
+        env:
+          ENV: dev
+          LIVE_CLIENT_TESTS: 'true'

@@ -1,0 +1,412 @@
+x-python-app: &python-app
+  build:
+    context: .
+    dockerfile: Dockerfile
+    target: local-offline
+    secrets:
+      - source: gh_pat
+        target: gh_pat
+  env_file:
+    - .env.compose
+  networks:
+    - internal
+
+services:
+  postgres-primary:
+    image: postgres:14
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-giga_support}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    tmpfs:
+      - /var/lib/postgresql/data:size=512m
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-giga_support}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes","--maxmemory", "200mb"]
+    tmpfs:
+      - /data:size=256m
+    expose:
+      - "6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      xpack.security.http.ssl.enabled: "false"
+      xpack.license.self_generated.type: basic
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    tmpfs:
+      - /usr/share/elasticsearch/data:size=1g
+    expose:
+      - "9200"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=2s"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
+  livekit-server:
+    image: livekit/livekit-server:v1.9.11
+    command: ["--config", "/etc/livekit/livekit.yaml"]
+    volumes:
+      - ./docker/livekit.yaml:/etc/livekit/livekit.yaml:ro
+    expose:
+      - "7880"
+      - "7881"
+      - "7882/udp"
+    networks:
+      - internal
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.119.0
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    volumes:
+      - ./docker/otel-collector.yaml:/etc/otel-collector-config.yaml:ro
+    expose:
+      - "4317"
+      - "4318"
+    networks:
+      - internal
+
+  propelauth-mock:
+    build:
+      context: .
+      dockerfile: mocks/propelauth_emulator/Dockerfile
+    env_file:
+      - .env.compose
+    expose:
+      - "4010"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4010/health').read()"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - internal
+
+  propelauth-mock-tls:
+    image: nginx:1.27-alpine
+    depends_on:
+      propelauth-mock:
+        condition: service_healthy
+    volumes:
+      - ./docker/nginx/propelauth-tls.conf:/etc/nginx/nginx.conf:ro
+      - ./docker/ssl/propelauth-mock-tls.crt:/etc/nginx/certs/propelauth-mock-tls.crt:ro
+      - ./docker/ssl/propelauth-mock-tls.key:/etc/nginx/certs/propelauth-mock-tls.key:ro
+    expose:
+      - "443"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- --no-check-certificate https://127.0.0.1:443/health > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      internal:
+        aliases:
+          - propelauth-api.com
+      
+
+  twilio-mock:
+    image: stoplight/prism:5
+    command: ["mock", "-h", "0.0.0.0", "-p", "4011", "/tmp/twilio.openapi.yaml"]
+    volumes:
+      - ./mocks/twilio.openapi.yaml:/tmp/twilio.openapi.yaml:ro
+    expose:
+      - "4011"
+    networks:
+      - internal
+
+  betterstack-mock:
+    image: stoplight/prism:5
+    command: ["mock", "-h", "0.0.0.0", "-p", "4020", "/tmp/betterstack.openapi.yaml"]
+    volumes:
+      - ./mocks/betterstack.openapi.yaml:/tmp/betterstack.openapi.yaml:ro
+    expose:
+      - "4020"
+    networks:
+      - internal
+
+  reducto-mock:
+    image: stoplight/prism:5
+    command: ["mock", "-h", "0.0.0.0", "-p", "4021", "/tmp/reducto.openapi.yaml"]
+    volumes:
+      - ./mocks/reducto.openapi.yaml:/tmp/reducto.openapi.yaml:ro
+    expose:
+      - "4021"
+    networks:
+      - internal
+
+  postgres-analytics:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: analytics
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    tmpfs:
+      - /var/lib/postgresql:size=512m
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d analytics"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
+  analytics-service:
+    build:
+      context: ./analytics_service
+      dockerfile: Dockerfile
+    command: ["node", "dist/http/analytics/start.js"]
+    env_file:
+      - .env.compose
+    expose:
+      - "4000"
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+      postgres-analytics:
+        condition: service_healthy
+      otel-collector:
+        condition: service_started
+    environment:
+      DATABASE_PRIMARY_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres-primary:5432/${POSTGRES_DB:-giga_support}
+      DATABASE_ANALYTICS_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres-analytics:5432/analytics
+      ANALYTICS_TOKEN: ${ANALYTICS_API_TOKEN:-local-analytics-token}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:4000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks:
+      - internal
+
+  giga-support:
+    <<: *python-app
+    command: ["/app/giga_support/start.sh"]
+    expose:
+      - "8000"
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      propelauth-mock-tls:
+        condition: service_healthy
+      betterstack-mock:
+        condition: service_started
+      reducto-mock:
+        condition: service_started
+      otel-collector:
+        condition: service_started
+    environment:
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+      REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      CURL_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      POSTGRES_HOST: postgres-primary
+      REDIS_ENDPOINT: redis
+      REDIS_ENDPOINT_US_EAST: redis
+      POLICY_BACKEND_URL: http://giga-support:8000
+      AGENTS_BACKEND_URL: http://agents-api:8080
+      AGENTS_INTERNAL_URL: http://agents-api:8080
+      JOBS_URL: http://jobs-api:8081
+      BETTERSTACK_BASE_URL: ${BETTERSTACK_BASE_URL:-http://betterstack-mock:4020/api/v2}
+      BETTERSTACK_UPTIME_API_KEY: ${BETTERSTACK_UPTIME_API_KEY:-local-betterstack-token}
+      REDUCTO_BASE_URL: ${REDUCTO_BASE_URL:-http://reducto-mock:4021}
+      REDUCTO_API_KEY: ${REDUCTO_API_KEY:-local-reducto-token}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  agents-api:
+    <<: *python-app
+    build:
+      context: .
+      dockerfile: agents/Dockerfile
+      target: local-offline
+    command: ["/app/venv/bin/python3", "-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]
+    expose:
+      - "8080"
+    depends_on:
+      giga-support:
+        condition: service_started
+      twilio-mock:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      livekit-server:
+        condition: service_started
+      propelauth-mock-tls:
+        condition: service_healthy
+      analytics-service:
+        condition: service_healthy
+    environment:
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+      REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      CURL_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      POLICY_BACKEND_URL: http://giga-support:8000
+      AGENTS_BACKEND_URL: http://agents-api:8080
+      AGENTS_INTERNAL_URL: http://agents-api:8080
+      JOBS_URL: http://jobs-api:8081
+      REDIS_ENDPOINT: redis
+      REDIS_ENDPOINT_US_EAST: redis
+      LIVEKIT_URL: ws://livekit-server:7880
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-devkey}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-secret}
+      MODAL_SANDBOX_ENABLED: ${MODAL_SANDBOX_ENABLED:-false}
+      AUTH_URL: ${AUTH_URL:-https://propelauth-mock-tls}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/docs"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  agents-livekit-worker:
+    <<: *python-app
+    build:
+      context: .
+      dockerfile: agents/Dockerfile
+      target: runtime
+    command:
+      - /bin/sh
+      - -c
+      - /app/venv/bin/python3 /app/livekit_worker.py download-files && exec /app/venv/bin/python3 /app/livekit_worker.py dev
+    depends_on:
+      agents-api:
+        condition: service_started
+      livekit-server:
+        condition: service_started
+      analytics-service:
+        condition: service_healthy
+    environment:
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+      REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      CURL_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      POLICY_BACKEND_URL: http://giga-support:8000
+      AGENTS_BACKEND_URL: http://agents-api:8080
+      AGENTS_INTERNAL_URL: http://agents-api:8080
+      JOBS_URL: http://jobs-api:8081
+      LIVEKIT_URL: ws://livekit-server:7880
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-devkey}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-secret}
+      MODAL_SANDBOX_ENABLED: ${MODAL_SANDBOX_ENABLED:-false}
+
+  jobs-api:
+    <<: *python-app
+    command: ["/app/jobs/start.sh"]
+    expose:
+      - "8081"
+    depends_on:
+      propelauth-mock-tls:
+        condition: service_healthy
+      giga-support:
+        condition: service_started
+      analytics-service:
+        condition: service_healthy
+    environment:
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+      REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      CURL_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
+      POLICY_BACKEND_URL: http://giga-support:8000
+      AGENTS_BACKEND_URL: http://agents-api:8080
+      AGENTS_INTERNAL_URL: http://agents-api:8080
+      JOBS_URL: http://jobs-api:8081
+      AUTH_URL: ${AUTH_URL:-https://propelauth-mock-tls}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/docs"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  frontend:
+    image: frontend:local
+    build:
+      context: .
+      dockerfile: workflows/frontend/Dockerfile
+      args:
+        FRONTEND_ENV_FILE: .env.compose
+      secrets:
+        - npm_token
+        - nucleo_license_key
+    env_file:
+      - .env.compose
+    environment:
+      PORT: "3000"
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://frontend:3000/api/health > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      giga-support:
+        condition: service_healthy
+      agents-api:
+        condition: service_started
+      propelauth-mock:
+        condition: service_healthy
+    networks:
+      - internal
+  edge:
+    image: alpine/socat
+    networks:
+      - edge
+      - internal
+    ports:
+      - "3000:3000"
+      - "8000:8000"
+      - "8080:8080"
+      - "4010:4010"
+    depends_on:
+      frontend:
+        condition: service_started
+    entrypoint: ["/bin/sh", "-c"]
+    command: >
+      '
+        socat TCP-LISTEN:3000,fork,reuseaddr TCP:frontend:3000 &
+        socat TCP-LISTEN:8000,fork,reuseaddr TCP:giga-support:8000 &
+        socat TCP-LISTEN:8080,fork,reuseaddr TCP:agents-api:8080 &
+        socat TCP-LISTEN:4010,fork,reuseaddr TCP:propelauth-mock:4010 &
+        wait
+      '
+
+networks:
+  internal:
+    driver: bridge
+    internal: true
+  edge:
+    driver: bridge
+
+secrets:
+  gh_pat:
+    environment: GH_PAT
+  npm_token:
+    environment: NPM_TOKEN
+  nucleo_license_key:
+    environment: NUCLEO_LICENSE_KEY

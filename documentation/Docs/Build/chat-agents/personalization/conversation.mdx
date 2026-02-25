@@ -1,0 +1,85 @@
+---
+title: "Conversation"
+description: "Handle transfers, inactivity, hangups, and general speech"
+mode: "wide"
+sidebarTitle: "Conversation"
+---
+
+## Welcome messaging
+
+Includes messages and who speaks first, either the AI agent or the human.
+
+Messages include:
+
+- **Welcome message:** Customizable message from the agent when the conversation begins
+- **Variation:** Whether the welcome message should be this **exact** message every time of a smart variation.
+- **Delay:** The amount of time the agent should wait after the last message (or start of conversation) before saying the welcome message.
+
+<Note>
+  You can chain welcome messages to let the agent have a train-of-thought at the start of the conversation and reference agent_name in the message.
+</Note>
+
+### **Example welcome messages**
+
+Welcome messages are flexible and may include **<u>global variables</u>**, such as:
+
+- Hello, this is agent_name. How may I assist you today\!
+- Hello, this is agent_name, thank you for calling company_name. How may I help you today?
+
+<Note>
+  agent_name is available in global variables by default. To use another global variable, such as company_name, you would have to add it to the global variables configuration.
+</Note>
+
+![Chatmessaging Gi](/Docs/doc-gifs/chatmessaging.gif)
+
+## Inactivity
+
+Manage how your agent responds to periods of user inactivity:
+
+- **Enable inactivity flow:** When enabled, the agent will address inactive conversations in the order provided.
+- **Steps:** Define a sequence of messages or actions when users go quiet
+- **Wait time since last message:** Duration of inactivity since the last inactivity message the agent should wait until executing the next step
+- **Close conversation:** Automatically end conversations after inactivity steps complete
+
+![Chatinactivity Gi](/Docs/doc-gifs/chatinactivity.gif)
+
+## Chat hangups
+
+Specify when the agent should end the conversation:
+
+- **Enable chat hangups:** When enabled, the agent can end the chat
+- **Reasons:** Specific reasons that the agent should consider to hangup
+- **Internal tag:** Tag used to filter and find tickets of this type on the dashboard
+
+![Chathangups Gi](/Docs/doc-gifs/chathangups.gif)
+
+## Language
+
+Control the agents speech configuration:
+
+- The agent's language. Available options include:
+  - English (US)
+  - English (UK)
+  - English (India)
+  - Spanish (Latin America)
+  - Spanish (Spain)
+  - French
+  - Chinese
+  - German
+  - Hindi
+  - Japanese
+  - Portuguese (Portugal)
+  - Portuguese (Brazil)
+  - Russian
+  - Italian
+  - Korean
+  - Dutch
+  - Polish
+- **Multilingual languages:** For advanced agents with multilingual capabilities:
+  - Multilingual (10\+ languages)
+
+<Note>
+  Languages are not limited to this list. The configuration currently reflects **tested** languages available for our agents. If you would like a language that is not on this list, please contact a member of the Giga team.
+</Note>
+
+![Chatlanguage Gi](/Docs/doc-gifs/chatlanguage.gif)

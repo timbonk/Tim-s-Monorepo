@@ -1,0 +1,28 @@
+{
+  "typeCheckingMode": "off",
+  "include": ["agents", "giga_support", "jobs", "shared"],
+  "extraPaths": ["."],
+  "executionEnvironments": [
+    {
+      "root": "agents",
+      "extraPaths": [
+        "agents/venv/lib/python3.12/site-packages",
+        "."
+      ]
+    },
+    {
+      "root": "giga_support",
+      "extraPaths": [
+        "giga_support/venv/lib/python3.12/site-packages",
+        "."
+      ]
+    },
+    {
+      "root": "jobs",
+      "extraPaths": [
+        "jobs/venv/lib/python3.12/site-packages",
+        "."
+      ]
+    }
+  ]
+}

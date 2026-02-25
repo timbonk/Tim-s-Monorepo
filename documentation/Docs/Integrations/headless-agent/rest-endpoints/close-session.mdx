@@ -1,0 +1,59 @@
+---
+title: "Close Session"
+description: "End a conversation session"
+---
+
+## Endpoint Details
+
+```
+PUT https://agents.gigaml.com/v1/chat/rest/close-session
+
+Response codes:
+200 OK: Session closed successfully or already closed
+401 Unauthorized: Invalid API key
+404 Not Found: Session not found
+500 Internal Server Error: Server error
+```
+
+## Request Parameters
+
+| Parameter | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| ticket_id | string | Yes | The unique identifier for the conversation session |
+| reason | string | Yes | Reason for closing the session |
+| status | string | Yes | Final status of the session |
+
+## Response Payload
+
+| Parameter | Type | Description |
+| --------- | ---- | ----------- |
+| success | boolean | Whether the session was closed successfully |
+| message | string | Status message |
+
+## Example Request
+
+```json
+{
+  "ticket_id": "unique-conversation-id-123",
+  "reason": "User ended conversation",
+  "status": "resolved"
+}
+```
+
+## Example Responses
+
+**Session closed successfully:**
+```json
+{
+  "success": true,
+  "message": "Session closed successfully"
+}
+```
+
+**Session already closed:**
+```json
+{
+  "success": true,
+  "message": "Session already closed"
+}
+```

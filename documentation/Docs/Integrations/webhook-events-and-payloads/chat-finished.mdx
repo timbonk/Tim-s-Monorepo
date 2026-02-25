@@ -1,0 +1,121 @@
+---
+title: "chat_finished"
+description: "To subscribe to this event, talk to the Giga team to enable this for you."
+sidebarTitle: "chat_finished"
+mode: "wide"
+---
+
+## Webhook payload for `chat_finished`
+
+Here are the fields in the webhook payload:
+
+| Field                                 | Type             | Description                                                                                                            |
+| ------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| event                                 | string           | The name of the event ("chat_finished")                                                                                |
+| external_conversation_id              | string           | Unique identifier for the chat from your Contact Center                                                                |
+| conversation_id                       | string           | Unique identifier for the chat                                                                                         |
+| created_at                            | integer          | Chat start time in epoch milliseconds                                                                                  |
+| finished_at                           | integer          | Chat end time in epoch milliseconds                                                                                    |
+| duration_seconds                      | integer          | Chat duration in seconds                                                                                               |
+| chat_medium                           | string           | Medium of the chat (e.g. `websocket`)                                                                                  |
+| agent_template_id                     | string           | Identifier of the parent agent that handled the chat                                                                   |
+| agent_id                              | string           | Identifier of the agent that handled the chat                                                                          |
+| agent_version                         | number           | Semantic version of the agent configuration that ran the chat                                                          |
+| experiment_id                         | string           | Experiment / A/B test identifier, if the chat was part of an experiment                                                |
+| error_details                         | string           | Error description (only when status == "FAILED")                                                                       |
+| api_metrics                           | array            | List of API/tool latency metrics collected during the chat                                                             |
+| repeat_session                        | boolean          | True if there was another chat in the recent look-back window                                                          |
+| messages                              | array            | Complete transcript of the conversation                                                                                |
+| intent                                | string           | Main topic of the conversation                                                                                         |
+| session_analysis                      | object           | AI-generated analysis of the conversation containing summary, sentiment assessment, reasoning, tags, and custom fields |
+| session_analysis.summary              | string           | A concise 1-2 sentence summary of the conversation                                                                     |
+| session_analysis.sentiment            | string           | Overall sentiment categorization (one of: `very_happy`, `happy`, `neutral`, `unhappy`)                                 |
+| session_analysis.sentiment_reasoning  | array of strings | Detailed reasoning for the sentiment assessment                                                                        |
+| session_analysis.resolution_status    | string           | Chat resolution status (one of: `resolved`, `abandoned`, `transferred`, `not_applicable`)                              |
+| session_analysis.resolution_reasoning | array of strings | Detailed reasoning for the resolution status assessment                                                                |
+| session_analysis.tags                 | array of strings | Topic tags identified in the conversation                                                                              |
+| session_analysis.custom_fields        | array of objects | Customizable fields with various data types for additional conversation metadata                                       |
+
+Here is a sample payload as well:
+
+```json
+{
+  "event": "chat_finished", 
+  "chat_data": {
+    "external_conversation_id": "6a30d98c-38f8-442e-b9a0-6fdb99da4f84",
+    "conversation_id": "a82742c9-5aca-49a5-b817-bc85220c017d",
+    "created_at": 1628611074000,
+    "finished_at": 1628611374000,
+    "duration_seconds": 300,
+    "chat_medium": "websocket",
+    "agent_template_id": "agent_96320bce-f535-472d-9040-1dafa91b1d21",
+    "agent_id": "agent_template_96320bce-f535-472d-9040-1dafa914gi35",
+    "agent_version": 1.0,
+    "experiment_id": "string",
+    "error_details": "string",
+    "api_metrics": [],
+    "repeat_session": false,
+    "messages": [
+      {
+        "role": "assistant",
+        "content": "Hello! How can I help you today?",
+        "timestamp": 1628611090000,
+        "tool_call_id": "dskj852k1-38f8-442e",
+        "tool_calls": [
+          {
+            "id": "845ujdd98c-38f8-442e-b9a0ffd9-6fdb99da4f84",
+            "type": "function",
+            "function": {
+              "name": "authenticate_user",
+              "description": "",
+              "arguments": "{}"
+            }
+          }
+        ],
+        "variable_store": "string"
+      }
+    ],
+    "intent": "Unable to login",
+    "session_analysis": {
+      "summary": "The user was unable to login.",
+      "sentiment": "happy",
+      "sentiment_reasoning": ["Reason for conversation: The user had some issues logging in."],
+      "resolution_status": "resolved",
+      "resolution_reasoning": ["The chat was resolved during the conversation"],
+      "tags": ["authentication_issue"],
+      "custom_fields": [
+        {
+          "name": "is_login_issue",
+          "field_type": "",
+          "number_val": 0,
+          "boolean_val": true,
+          "string_val": "",
+          "object_val": {}
+        }
+      ]
+    }
+  }
+}
+```
+
+## Authentication
+
+### Custom Authentication Headers
+
+You can configure custom authentication headers when setting up your webhook endpoint with our team:
+
+```
+X-API-Key: your_configured_api_key
+Authorization: Bearer your_configured_token
+```
+
+These headers will be included in every webhook request sent to your endpoint, allowing you to authenticate requests according to your security requirements.
+
+## Securing Your Webhook Endpoint
+
+For maximum security, we recommend:
+
+1. Use HTTPS for your webhook endpoint
+2. Maintain an allow list of Giga IP addresses (available upon request)
+
+Contact our support team to configure your webhook authentication settings.

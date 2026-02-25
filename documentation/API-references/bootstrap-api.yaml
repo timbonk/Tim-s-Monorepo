@@ -1,0 +1,106 @@
+openapi: 3.0.0
+info:
+  title: Giga Bootstrap-Key Rotation API
+  description: Exchange a one-time "bootstrap token" for an Org-scoped API key. Bootstrap tokens are stored only as SHA-256 hashes + encrypted ciphertext on our side; the plaintext is never persisted.
+  version: 1.0.0
+  contact:
+    name: Giga Support
+    url: https://backend.gigaml.com
+
+servers:
+  - url: https://backend.gigaml.com
+    description: Production server
+
+paths:
+  /internal/bootstrap/rotate:
+    post:
+      tags:
+        - Bootstrap
+      summary: Rotate Bootstrap Key
+      description: Exchange a one-time bootstrap token for an Org-scoped API key
+      operationId: rotateBootstrapKey
+      security:
+        - bootstrapAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                expires_in_seconds:
+                  type: integer
+                  description: Lifetime of the new API key
+                  default: 2592000  # 30 days
+                  minimum: 1
+                  maximum: 5184000  # 60 days
+      responses:
+        '200':
+          description: Successful key rotation
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - api_key_id
+                  - api_key_token
+                  - expires_at_seconds
+                properties:
+                  api_key_id:
+                    type: string
+                    example: "a4fc8c0a-"
+                  api_key_token:
+                    type: string
+                    description: Full secret token
+                    example: "ksM7_DKf..."
+                  expires_at_seconds:
+                    type: integer
+                    description: Unix epoch, UTC
+                    example: 1751497932
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "expires_in_seconds must be > 0"
+        '401':
+          description: Missing or malformed Authorization
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Missing Authorization header"
+        '403':
+          description: Token issues
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "bootstrap_key_consumed"
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  exception_text:
+                    type: string
+
+components:
+  securitySchemes:
+    bootstrapAuth:
+      type: http
+      scheme: bearer
+      description: Include your bootstrap token in the Authorization header as "Bearer <bootstrap_token>" 

@@ -1,0 +1,90 @@
+openapi: 3.0.3
+info:
+  title: Local Twilio Mock
+  version: 0.1.0
+servers:
+  - url: http://localhost:4011
+paths:
+  /2010-04-01/Accounts/{AccountSid}/Messages.json:
+    post:
+      summary: Create SMS/MMS message
+      parameters:
+        - name: AccountSid
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '201':
+          description: Message queued
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                sid: SM00000000000000000000000000000000
+                account_sid: AC00000000000000000000000000000000
+                status: queued
+                to: "+15550000001"
+                from: "+15550000002"
+                body: local mock message
+        '200':
+          description: Message queued
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                sid: SM00000000000000000000000000000000
+                account_sid: AC00000000000000000000000000000000
+                status: queued
+  /2010-04-01/Accounts/{AccountSid}/Messages/{MessageSid}.json:
+    get:
+      summary: Get message resource
+      parameters:
+        - name: AccountSid
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: MessageSid
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Message resource
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                sid: SM00000000000000000000000000000000
+                status: delivered
+  /v2/Indicators/Typing.json:
+    post:
+      summary: Send typing indicator
+      requestBody:
+        required: false
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Typing indicator accepted
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                status: accepted

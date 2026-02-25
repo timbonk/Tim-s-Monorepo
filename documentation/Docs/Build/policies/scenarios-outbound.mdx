@@ -1,0 +1,147 @@
+---
+title: "Multi-Step Scenario Guide"
+description: "Description of your new file."
+---
+
+Multi-step scenarios are conversation scripts that handle complex interactions through structured steps. They ensure every customer gets consistent, professional service regardless of how they respond.
+
+**Basic Structure**
+
+Every scenario follows this pattern:
+
+```
+Step 1: Ask a question
+  → If they say Yes: do this
+  → If they say No: do that
+  → If they're unsure: help them decide
+
+Step 2: Handle their response
+  → Always end with a polite closing
+```
+
+**Writing Steps**
+
+1. Step Names
+   - **Main steps**: Step 1, Step 2, Step 3
+   - **Branches**: Step 2A, Step 2B, Step 2C
+2. Flow Control
+   - **proceed to Step 2A** → moves to next step
+   - **end_conversation** → ends the call
+
+**Example**
+
+```
+Step 1: Initial Question
+   * Ask: "Are you able to go back to the store?"
+      * If they say "Yes":
+         * proceed to Step 2A
+      * If they say "No":
+         * proceed to Step 2B
+
+Step 2A: They Agreed
+   * Say: "Great! Please head back to [store]. Thanks and have a great day!"
+   * end_conversation
+
+Step 2B: They Declined  
+   * Say: "I understand. Thanks for your time and have a great day!"
+   * end_conversation
+```
+
+**Handle All Responses**
+
+Always account for these response types:
+
+- **Positive**: "Yes", "Sure", "Okay"
+- **Negative**: "No", "Can't", "Won't"
+- **Uncertain**: "Don't know", "Maybe", "Not sure"
+
+**Splitting Large Scenarios**
+
+For complex flows or different flows depending on a variable, we recommend to split it into separate files:
+
+```Main File (primary flow)
+Step 1: Initial Contact
+   * Ask main question
+      * If Response A: execute scenario: success path
+      * If Response B: execute scenario: end path
+```
+
+```Supporting File (success path)
+Step 1: Success Response
+    * Say: "Perfect! Thanks and have a great day!"
+    * end_conversation
+```
+
+```Supporting File (end path)
+Step 1: End Response
+    * Say: "I understand. Thanks and have a great day!"
+    * end_conversation
+```
+
+**Essential Rules:**
+
+- **Every path must end** with a closing statement \+ end_conversation
+- **Use clear language** - "proceed to Step 2A" not "go to next part"
+- **Handle edge cases** - what if they give an unexpected answer?
+- **Be consistent** - same tone and format throughout
+- **Test all paths** - walk through every possible conversation
+
+**Quick Checklist**
+
+Before publishing your scenario, make sure:
+
+- Every response leads somewhere (no dead ends)
+- All paths end with closing \+ **end_conversation**
+- Variables are properly formatted: **@property_name**
+- Tested the happy path and refusal path
+- Language is professional but friendly
+
+**Example Template**
+
+- Blank Template:
+
+  ```markdown
+  # Scenario Name
+  
+  ## Step 1: Opening
+     * Say: "Hi @name, I'm calling about [issue]. [Question]?"
+        * If positive response:
+           * proceed to Step 2A
+        * If negative response:
+           * proceed to Step 2B
+  
+  ## Step 2A: Success Path
+     * Say: "Great! [Instructions]. Thanks @name, have a great day!"
+     * end_conversation
+  
+  ## Step 2B: Alternative Path
+     * Say: "I understand. Thanks @name, have a great day!"
+     * end_conversation
+  ```
+- Filled Example:
+
+  ```markdown
+  # Account Verification Protocol
+  
+  ## Step 1: Initial Contact
+     * Say: "Hi @customer_name, I'm calling to verify some recent activity on your account. Can you confirm your email address for security purposes?"
+        * If they provide correct email:
+           * proceed to Step 2A
+        * If they provide incorrect email or refuse:
+           * If @security_level is "high":
+              * Say: "For your account security, I need to verify your identity. Can you provide the last four digits of your phone number on file?"
+                 * If they provide correct digits:
+                    * proceed to Step 2A
+                 * If they provide incorrect digits or refuse:
+                    * proceed to Step 2B
+           * If @security_level is "standard":
+              * proceed to Step 2B
+  
+  ## Step 2A: Verification Successful
+     * Say: "Perfect! Your account has been verified successfully. Everything looks good on our end. Thanks for your time, @customer_name, and have a great day!"
+     * end_conversation
+  
+  ## Step 2B: Verification Failed
+     * Say: "I understand your concern about security. For your protection, please visit our website or call our main number to complete verification. Thanks @customer_name, and have a great day!"
+     * end_conversation
+  ```

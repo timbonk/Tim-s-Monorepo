@@ -1,0 +1,84 @@
+name: translation e2e tests
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize]
+    paths:
+      - "agents/translation/**"
+      - "agents/tests/translation/e2e/**"
+      - "agents/voice/entrypoint.py"
+      - "agents/voice/audio_bridge/**"
+      - "agents/tests/voice/utils/run_in_process.py"
+      - "agents/tests/voice/utils/sample_livekit_worker.py"
+      - "agents/tests/voice/utils/sample_entrypoint.py"
+      - ".github/workflows/translation-e2e-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: translation-e2e-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  translation-e2e:
+    if: >
+      github.event_name != 'pull_request' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'run-translation-tests') ||
+      (github.event.action == 'synchronize' && contains(github.event.pull_request.labels.*.name, 'run-translation-tests'))
+    name: translation e2e tests (pytest)
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 30
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    defaults:
+      run:
+        working-directory: agents
+    env:
+      ENV: local
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION || 'us-east-1' }}
+      TRANSLATION_REDIS_USE_CLUSTER: "false"
+      TRANSLATION_REDIS_USE_SSL: "false"
+      REDIS_ENDPOINT_US_EAST: "127.0.0.1"
+      REDIS_PORT_US_EAST: "6379"
+      REDIS_PRIMARY_KEY_US_EAST: ""
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: agents/requirements.txt
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+          pip install pytest-xdist
+
+      - name: Run translation e2e tests
+        run: |
+          pytest tests/translation/e2e \
+            -p pytest_asyncio \
+            -n 5 \
+            --dist load \
+            -v

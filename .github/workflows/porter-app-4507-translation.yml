@@ -1,0 +1,32 @@
+"on":
+    push:
+        branches:
+            - dev
+        paths:
+            - 'agents/**'
+            - 'shared/**'
+            - '.porter/translation.yaml'
+            - '.github/workflows/porter-app-4507-translation.yml'
+name: Deploy to translation
+jobs:
+    porter-deploy:
+        runs-on: blacksmith-4vcpu-ubuntu-2404
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+            - name: Set Github tag
+              id: vars
+              run: echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+            - name: Setup porter
+              uses: porter-dev/setup-porter@v0.1.0
+            - name: Deploy stack
+              timeout-minutes: 30
+              run: porter apply -f .porter/translation.yaml
+              env:
+                PORTER_APP_NAME: translation
+                PORTER_CLUSTER: "4507"
+                PORTER_DEPLOYMENT_TARGET_ID: d40df825-272e-4be0-afc0-0c240acff951
+                PORTER_HOST: https://dashboard.porter.run
+                PORTER_PROJECT: "13133"
+                PORTER_TAG: ${{ steps.vars.outputs.sha_short }}
+                PORTER_TOKEN: ${{ secrets.PORTER_APP_13133_1092122875 }}

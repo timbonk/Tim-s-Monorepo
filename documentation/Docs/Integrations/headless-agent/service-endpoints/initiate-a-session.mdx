@@ -1,0 +1,36 @@
+---
+title: "Initiate a session"
+description: "Start a new conversation session with your AI agent"
+---
+
+## Endpoint details
+
+```
+POST https://agents.gigaml.com/webhook/initiate-session
+
+Response codes:
+200 OK: Session initiated successfully or session already exists
+401 Unauthorized: Invalid API key
+500 Internal Server Error: Server error
+```
+
+## Request parameters
+
+| Parameter             | Type   | Required | Description                                                         |
+| --------------------- | ------ | -------- | ------------------------------------------------------------------- |
+| ticket_id             | string | Yes      | A unique identifier for this conversation session                   |
+| agent_template_id     | string | Yes      | The ID of the agent template to use for this conversation           |
+| initialization_values | object | No       | Optional key-value pairs your agent needs to start the conversation |
+
+## Example request
+
+```json
+{
+  "ticket_id": "unique-ticket-identifier",
+  "agent_template_id": "your-agent-template-id",
+  "initialization_values": {
+    "customer_name": "John Doe",
+    "customer_email": "john@example.com"
+  }
+}
+```

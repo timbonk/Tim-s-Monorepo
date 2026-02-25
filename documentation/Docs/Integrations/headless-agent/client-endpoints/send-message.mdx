@@ -1,0 +1,51 @@
+---
+title: "Send message"
+description: "Allows the agent to send a message to an existing conversation session"
+---
+
+## Endpoint details
+
+```
+POST https://company_name.com/send_messge_endpoint
+
+Headers: Required authentication headers
+
+Response codes:
+200 OK: Message queued successfully or message already processed
+404 Not Found: Session not found
+401 Unauthorized: Invalid API key
+500 Internal Server Error: Server error
+```
+
+## Request parameters
+
+| Parameter   | Type   | Required | Description                                       |
+| ----------- | ------ | -------- | ------------------------------------------------- |
+| `ticket_id` | string | Yes      | A unique identifier for this conversation session |
+
+## Request payload
+
+| Parameter    | Type   | Required | Description                                       |
+| :----------- | :----- | :------- | :------------------------------------------------ |
+| `ticket_id`  | string | Yes      | A unique identifier for this conversation session |
+| `message_id` | string | Yes      | A unique identifier for this message              |
+| `message`    | object | No       | Message types                                     |
+
+## Example request
+
+```json
+{
+  "message_id": "550e8400-e29b-41d4-a716-446655440000",
+  "ticket_id": "ticket-123456",
+  "message": {
+    "content": [
+      {
+        "type": "text",
+        "name": "Agent Name",
+        "text": "Hello, how can I help you today?"
+      }
+    ],
+    "role": "assistant"
+  }
+}
+```

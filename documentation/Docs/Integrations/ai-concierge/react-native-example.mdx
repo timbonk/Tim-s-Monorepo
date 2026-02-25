@@ -1,0 +1,260 @@
+---
+title: "React Native"
+description: "Build a full AI Concierge experience in React Native"
+---
+
+<Warning>
+  Contact your Giga account manager to have this feature enabled for you and get integration help.
+</Warning>
+
+## Install the SDK
+
+Be sure to also configure and install prerequisites [here](/Docs/Integrations/ai-concierge/prerequisites). If you're using TypeScript, the AI Concierge SDK includes a TypeScript interface file.
+
+```bash
+npm install @giga/giga-react-native-ai-concierge
+```
+
+## Session Tokens
+
+You will need to generate temporary Giga session tokens from your backend using your Giga API key to authenticate your Giga client with Giga servers.
+
+Be sure to set up session tokens [here](/Docs/Integrations/ai-concierge/session-tokens).
+
+## Weather App Example
+
+We are going to build an AI Concierge into our existing React Native weather app, which has already has a method `backend.getWeather` that handles authenticating and integrating with our existing backend services.
+
+<Steps>
+  <Step title="Register Client-Side Tools in Giga Console">
+    Go to the [Giga Console](https://console.giga.ai/) and register client-side tools for your agent. In this case, we will register one for `backend.getWeather`.
+
+    ### Tool Details
+
+    | Field       | Value                    |
+    | ----------- | ------------------------ |
+    | Name        | getWeather               |
+    | Description | Gets the current weather |
+
+    ### Tool Parameters
+
+    No parameters needed. We will be using the device's coordinates to help us.
+
+    ### Tool Response
+
+    <ResponseField name="temperature" type="string" required>
+      The current temperature
+    </ResponseField>
+    <ResponseField name="temperature_units" type="string" required>
+      Celsius or Fahrenheit
+    </ResponseField>
+    <ResponseField name="location_name" type="string" required>
+      A normalized name for the location
+    </ResponseField>
+  </Step>
+  <Step title="Add React Native Initialization Code">
+    First, we set up our AI Concierge by registering critical global dependencies such as WebRTC using `registerGlobals`. Be sure to call this as early as you can in your app's initialization code.
+
+    We will also add an `AgentProvider` high up in our React component tree. This gives us access to the `useAgent` hook and manages our session token lifecycle.
+
+    ```typescript App.tsx
+    import { useCallback } from 'react';
+    import { registerGlobals, AgentProvider } from '@giga/giga-react-native-ai-concierge';
+    import { AgentScreen } from './AgentScreen';
+
+    // This sets up critical requirements including WebRTC for your Giga agent
+    registerGlobals();
+
+    function App() {
+      const onSessionInit = useCallback((): Promise<string> => {
+        // Integrate with your endpoint that authenticates the user and
+        // hits `POST /v1/session/init`
+      }, []);
+
+      const onSessionRefresh = useCallback((): Promise<string> => {
+        // Integrate with your endpoint that authenticates the user and
+        // hits `POST /v1/session/refresh`
+      }, []);
+
+      // Provide session token context to `useAgent` hooks
+      return (
+        <AgentProvider
+          onSessionInit={onSessionInit}
+          onSessionRefresh={onSessionRefresh}>
+          <AgentScreen />
+        </AgentProvider>
+      );
+    }
+    ```
+  </Step>
+  <Step title="Create Client-Side Tools">
+    Next we will register our existing `backend.getWeather` method as a client-side tool. `backend.getWeather` takes `latitude` and `longitude` and returns information about the weather.
+
+    In our case, we already installed the `expo-location` package to get the mobile device's current location. This capability will help make our AI Concierge way more powerful by giving it context it doesn't already have.
+
+    <Tip>
+      Client-side tools are a great way to reuse existing functionality and integrations that already exists in your app, making your AI Concierge just as powerful as the app you already have but without having to build a new set of APIs or rebuilding core pieces of your stack such as authentication.
+    </Tip>
+    ```typescript client-side-tools.ts
+    import { ClientSideToolResponse } from '@giga/giga-react-native-ai-concierge';
+    import { getLastKnownPositionAsync } from 'expo-location';
+    import * as backend from './backend';
+
+    type WeatherToolArgs = { } // Empty -- no arguments
+
+    export async function getWeather(args: WeatherToolArgs): Promise<ClientSideToolResponse> {
+      try {
+        const locationMaybe = await getLastKnownPositionAsync();
+
+        if (!locationMaybe) {
+          throw new Error('We don’t know where you are');
+        }
+
+        const { coords } = locationMaybe;
+
+        const res = await backend.getWeather({
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+        });
+
+        return {
+          success: true,
+          assistant_message: `
+    It is ${res.temperature} ${res.temperature_units} in ${res.location_name}
+          `.trim(),
+          store_updates: {
+            last_longitude: coords.longitude,
+            last_latitude: coords.latitude
+          }
+        };
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error
+            ? err.message
+            : String(err);
+
+        return {
+          success: false,
+          assistant_message: `Failed to get the weather. Error: ${errorMessage}`
+        };
+      }
+    }
+    ```
+  </Step>
+  <Step title="Build an AI Concierge UI">
+    Finally, we can start building our UI for our AI Concierge.
+
+    Start by using `useAgent`. You will need to give it the right Agent ID for your AI Concierge agent.
+
+    Then register the client-side tool that we just created. You can always re-register client-side tools if JavaScript references or arguments that your tool requires change.
+
+    Finally, use the `voiceClient` and `chatClient` to get access to methods that can help power your custom UI.
+
+    ```typescript AgentScreen.tsx
+    import { useEffect } from 'react';
+    import { useAgent } from '@giga/giga-react-native-ai-concierge';
+    import { getWeather } from './client-side-tools';
+
+    export default function AgentScreen() {
+      const {
+        connectionStatus,
+        registerClientSideTools,
+        voiceClient,
+        chatClient,
+      } = useAgent('<AGENT_ID>'); // Use your Giga Agent ID
+
+      // Register client-side tools for use by your agents
+      useEffect(() =>
+        registerClientSideTools({
+          get_weather: getWeather,
+        }),
+      []);
+
+      // Build chat interfaces
+      const { messages, sendUserMessage } = chatClient;
+
+      // Build voice interfaces
+      const {
+        startCall,
+        stopCall,
+        addCallEventListener,
+        requestCallPermissions
+      } = voiceClient;
+
+      // Build any agent UI you want
+      return (
+        <>
+          {/* Your custom agent UI */}
+        </>
+      );
+    }
+    ```
+  </Step>
+</Steps>
+
+---
+
+## Voice Navigation Example
+
+Use Voice Navigation tools to let your agent tap, scroll, type, and take screenshots inside your React Native app by calling client-side tools. The AI Concierge SDK includes prebuilt Voice Navigation tool handlers so you can register them directly.
+
+<Steps>
+  <Step title="Register Voice Navigation Tools in Giga Console">
+    Create tools for the navigation actions you want to support. Use these names so your client-side tools map cleanly:
+
+    | Tool name | Description |
+    | --------- | ----------- |
+    | navigation_tap | Tap at screen coordinates |
+    | navigation_scroll | Scroll at a point |
+    | navigation_type | Type into the focused field |
+    | navigation_screenshot | Capture the screen |
+
+    For tool parameters, use JSON shapes like `{ "x": 0, "y": 0 }` or `{ "text": "" }`.
+  </Step>
+  <Step title="Use Prebuilt Tool Handlers">
+    The AI Concierge SDK ships with prebuilt Voice Navigation tool handlers. Use those directly instead of implementing your own.
+  </Step>
+  <Step title="Register Tools with the Agent">
+    ```typescript AgentScreen.tsx
+    import { useEffect } from 'react';
+    import { useAgent, voiceNavigationTools } from '@giga/giga-react-native-ai-concierge';
+
+    export default function AgentScreen() {
+      const { registerClientSideTools } = useAgent('<AGENT_ID>');
+
+      useEffect(() =>
+        registerClientSideTools({
+          navigation_tap: voiceNavigationTools.tap,
+          navigation_scroll: voiceNavigationTools.scroll,
+          navigation_type: voiceNavigationTools.type,
+          navigation_screenshot: voiceNavigationTools.screenshot,
+        }),
+      []);
+    }
+    ```
+  </Step>
+</Steps>
+
+---
+
+## Accessibility for Tap Target Discovery (React Native)
+
+Voice Navigation discovers tap targets through native accessibility metadata. Make sure custom components set accessibility props so they appear in the tree.
+
+```tsx
+<TouchableOpacity
+  onPress={checkout}
+  accessible
+  accessibilityRole="button"
+  accessibilityLabel="Checkout">
+  <Text>Checkout</Text>
+</TouchableOpacity>
+```
+
+```tsx
+<TextInput
+  placeholder="Email"
+  accessibilityLabel="Email"
+  accessibilityRole="textbox"
+/>
+```

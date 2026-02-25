@@ -1,0 +1,7 @@
+.modal-dialog {
+  @apply relative z-50 bg-green;
+}
+
+.modal-panel {
+  @apply bg-green p-6 text-left align-middle shadow-xl transition-all;
+}

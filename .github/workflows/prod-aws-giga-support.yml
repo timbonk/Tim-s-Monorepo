@@ -1,0 +1,33 @@
+"on":
+    push:
+        branches:
+            - main
+        paths:
+            - 'giga_support/**'
+            - 'shared/**'
+            - '.porter/prod-aws-giga-support.yaml'
+            - '.github/workflows/prod-aws-giga-support.yml'
+    workflow_dispatch:
+name: Deploy to prod giga-support
+jobs:
+    porter-deploy:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+            - name: Set Github tag
+              id: vars
+              run: echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+            - name: Setup porter
+              uses: porter-dev/setup-porter@v0.1.0
+            - name: Deploy stack
+              timeout-minutes: 30
+              run: porter apply -f .porter/prod-aws-giga-support.yaml
+              env:
+                PORTER_APP_NAME: giga-support
+                PORTER_CLUSTER: "5521"
+                PORTER_DEPLOYMENT_TARGET_ID: 40f26557-79c1-47bb-bcd4-a44225b19986
+                PORTER_HOST: https://dashboard.porter.run
+                PORTER_PROJECT: "13133"
+                PORTER_TAG: ${{ steps.vars.outputs.sha_short }}
+                PORTER_TOKEN: ${{ secrets.PORTER_APP_13133_1092122875 }}

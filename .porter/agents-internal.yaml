@@ -1,0 +1,35 @@
+version: v2
+name: trillions-agents-internal
+services:
+  - name: server
+    run: venv/bin/python3 main.py
+    type: web
+    instances: 1
+    cpuCores: 0.5
+    ramMegabytes: 2048
+    terminationGracePeriodSeconds: 300
+    port: 8080
+    autoscaling:
+      enabled: true
+      minInstances: 1
+      maxInstances: 3
+      gpu: false
+      cpuThresholdPercent: 65
+      memoryThresholdPercent: 65
+      gpuThresholdPercent: 100
+      vramThresholdPercent: 100
+    domains:
+      - name: agents-internal.gigaml.com
+    healthCheck:
+      enabled: true
+      httpPath: /healthz
+      timeoutSeconds: 2
+      initialDelaySeconds: 30
+    sleep: false
+    serviceMeshEnabled: false
+build:
+  context: .
+  method: docker
+  dockerfile: ./agents/Dockerfile
+envGroups:
+  - prod

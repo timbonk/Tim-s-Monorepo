@@ -1,0 +1,22 @@
+---
+title: "Test cases"
+description: "Simulate common interactions between users and your AI agent to ensure consistent results."
+mode: "wide"
+sidebarTitle: "Test Cases"
+---
+
+## Attaching a test case
+
+Test cases are based on prior conversations with an agent. Connect a prior conversation to your agent as a test case by going to **Tickets**, selecting any ticket row and pressing the **Test icon** near the top right hand corner of the ticket sheet.
+
+## Evaluating a test case
+
+Configure your test case in **Agents \> My agents** by going to **Tests \> Test cases** on the sidebar. Before running your tests, you may:
+
+- **Evaluate Sections:** Disabling **Evaluate** in any Test Case Step will ensure that the step is not included in the test. You may want to do this when the test is evaluating a conversation and you do not want to test the opening message or a specific part of the conversation.
+- **Should Pass / Fail:** Click the **Should Pass** or **Should Fail** badge to control the expected result of the test case. A test should pass if you are expecting the agent to be able to recreate the test case with limited variation. A test should fail if the agent is unable to recreate the test case with limited variation from the original.
+- **Modifying Test Steps:** You may modify the agents response to the user's input for each step, including API calls and responses.
+
+## Running test
+
+Run tests on all your test cases when you are ready by clicking **Run All**.

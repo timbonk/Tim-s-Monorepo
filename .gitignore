@@ -1,0 +1,50 @@
+# Environment files (cross-cutting)
+.env
+.env.worktree
+.env.local
+.env.compose.local
+
+# IDE settings (cross-cutting - all services)
+.vscode
+*.code-workspace
+!trillions.code-workspace
+.claude/
+.entire/
+.cursor/*
+!.cursor/rules/
+
+# Python virtual environments (cross-cutting - most services)
+venv
+.venv
+__pycache__
+*.egg-info
+
+# Node.js (jobs/node_utils only - workflows has tracked lockfiles)
+jobs/node_utils/node_modules
+jobs/node_utils/package-lock.json
+
+# Python testing (cross-cutting)
+.pytest_cache
+pytest.log
+.coverage
+
+# macOS (cross-cutting)
+.DS_Store
+
+# Agent-specific
+codex_plans
+
+# conductor 
+.conductor/
+.codex/
+
+temp/
+
+# Agent orchestrator
+agent-orchestrator.yaml
+
+# codesniff
+.gigacode/
+
+# E2E tests
+/artifacts

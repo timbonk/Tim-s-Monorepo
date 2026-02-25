@@ -1,0 +1,63 @@
+---
+title: "REST Endpoints"
+description: "Synchronous REST API endpoints for headless chat integration"
+---
+
+The REST API provides synchronous endpoints for chat integration, allowing you to initiate conversations, send messages, and manage sessions with immediate responses. This is ideal for backend-to-backend integrations where you need direct request-response patterns.
+
+## Endpoint Summary
+
+| Endpoint | Method | Description |
+| -------- | ------ | ----------- |
+| `/v1/chat/rest/initiate-session` | POST | Start a new conversation session |
+| `/v1/chat/rest/send-message` | POST | Send a message and receive agent response |
+| `/v1/chat/rest/close-session` | PUT | End the conversation session |
+| `/v1/chat/rest/summarize/{ticket_id}` | GET | Get conversation summary |
+
+<Info>
+All endpoints require authentication with your API key
+</Info>
+
+## Authentication
+
+All REST endpoints require authentication using an API key. Include your API key in the Authorization header as a Bearer token:
+
+```
+Authorization: Bearer YOUR_API_KEY
+```
+
+## Base URL
+
+```
+https://agents.gigaml.com
+```
+
+## Integration Flow
+
+<Steps>
+  <Step title="Initiate Session">
+    Start a conversation with the agent using `/v1/chat/rest/initiate-session`. Optionally include chat history and initialization values.
+  </Step>
+  <Step title="Send Messages">
+    Send user messages using `/v1/chat/rest/send-message` and receive synchronous agent responses.
+  </Step>
+  <Step title="Handle Response Types">
+    Process the `response_type` field: `message` for normal replies, `transfer` for escalation, or `close` for conversation end.
+  </Step>
+  <Step title="Close Session">
+    End the conversation using `/v1/chat/rest/close-session` when complete.
+  </Step>
+  <Step title="Get Summary (Optional)">
+    Retrieve conversation summary using `/v1/chat/rest/summarize/{ticket_id}` after session analysis completes.
+  </Step>
+</Steps>
+
+## Response Types
+
+The `send-message` endpoint returns a `response_type` field indicating the type of response:
+
+| Type | Description |
+| ---- | ----------- |
+| `message` | Normal agent response - continue the conversation |
+| `transfer` | Agent is transferring to a human - handle escalation |
+| `close` | Agent is ending the conversation - close the session |

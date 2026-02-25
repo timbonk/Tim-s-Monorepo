@@ -1,0 +1,244 @@
+openapi: 3.0.0
+info:
+  title: Giga Get Call by External Conversation ID API
+  description: Retrieve detailed information about a voice call using an external_conversation_id (e.g., Amazon Connect ID)
+  version: 1.0.0
+  contact:
+    name: Giga Support
+    url: https://gigaml.com
+
+servers:
+  - url: https://api.gigaml.com/v1
+    description: Production server
+
+security:
+  - bearerAuth: []
+
+paths:
+  /external/get-call-by-external-conversation-id/{external_conversation_id}:
+    get:
+      tags:
+        - By external_conversation_id
+      description: Retrieve detailed information about a voice call including the complete transcript, metadata, and call status using an external_conversation_id (e.g., Amazon Connect ID or other integration ID)
+      operationId: getCallByExternalConversationId
+      parameters:
+        - name: external_conversation_id
+          in: path
+          required: true
+          description: External system identifier (e.g., Amazon Connect ID or other integration ID)
+          schema:
+            type: string
+            example: "connect-call-12345"
+      responses:
+        '200':
+          description: Call data retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallResponse'
+        '401':
+          description: Invalid or missing API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "Invalid or missing API key"
+        '404':
+          description: Call not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "Call not found"
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "An unexpected error occurred"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Include your API key in the Authorization header as "Bearer YOUR_API_KEY"
+
+  schemas:
+    CallResponse:
+      type: object
+      description: Complete call response including recording URL
+      required:
+        - call_id
+        - call_medium
+        - status
+        - created_at
+        - is_outbound
+      properties:
+        call_id:
+          type: string
+          description: Unique identifier for the call
+          example: "a1b2c3d4-5678-90ab-cdef-ghijklmnopqr"
+        external_conversation_id:
+          type: string
+          description: External system identifier (e.g., Amazon Connect ID or other integration ID)
+          example: "connect-call-12345"
+        call_medium:
+          type: string
+          description: Medium of communication (always "voice" for this endpoint)
+          enum: ["voice"]
+          example: "voice"
+        status:
+          type: string
+          description: Current status of the call
+          enum: ["pending", "processing", "agent_ended", "user_ended", "transferred", "unreachable", "voicemail", "closed"]
+          example: "closed"
+        reason:
+          type: string
+          description: Reason for call end or transfer (e.g., "issue_resolved", "billing", "product_inquiry")
+          example: "issue_resolved"
+        created_at:
+          type: string
+          format: date-time
+          description: ISO timestamp when the call was initiated
+          example: "2025-05-01T14:23:45.000Z"
+        closed_at:
+          type: string
+          format: date-time
+          description: ISO timestamp when the call ended (if applicable)
+          example: "2025-05-01T14:28:12.000Z"
+        duration:
+          type: integer
+          description: Total duration of the call in seconds
+          minimum: 0
+          example: 267
+        agent_id:
+          type: string
+          description: Unique identifier of the AI agent
+          example: "agent_12345"
+        agent_name:
+          type: string
+          description: Name of the AI agent that handled the call
+          example: "Customer Support Agent"
+        from_number:
+          type: string
+          description: Phone number that initiated the call
+          pattern: '^\+\d{10,15}$'
+          example: "+15551234567"
+        to_number:
+          type: string
+          description: Phone number that received the call
+          pattern: '^\+\d{10,15}$'
+          example: "+18005551234"
+        sentiment:
+          type: string
+          description: Sentiment category (very_happy, happy, neutral, unhappy)
+          enum: ["very_happy", "happy", "neutral", "unhappy"]
+          example: "happy"
+        transfer_to:
+          type: string
+          description: Identifier or number where the call was transferred (if any)
+          example: ""
+        recording_url:
+          type: string
+          format: uri
+          description: URL to download the call recording (if available)
+          example: "https://storage.gigaml.com/recordings/a1b2c3d4.mp3"
+        messages:
+          type: array
+          description: OpenAI-formatted message objects of the conversation
+          items:
+            $ref: '#/components/schemas/Message'
+        session_analysis:
+          $ref: '#/components/schemas/SessionAnalysis'
+        is_outbound:
+          type: boolean
+          description: Whether this was an outbound call (false = inbound)
+          example: false
+
+    Message:
+      type: object
+      required:
+        - role
+        - content
+        - timestamp
+      properties:
+        role:
+          type: string
+          enum: ["assistant", "user"]
+          description: Role of the message sender
+          example: "assistant"
+        content:
+          type: array
+          description: Array of content objects
+          items:
+            $ref: '#/components/schemas/MessageContent'
+        timestamp:
+          type: integer
+          format: int64
+          description: Unix timestamp of the message
+          example: 1714567425000
+
+    MessageContent:
+      type: object
+      required:
+        - type
+        - text
+      properties:
+        type:
+          type: string
+          enum: ["text"]
+          description: Type of content
+          example: "text"
+        text:
+          type: string
+          description: The actual message text
+          example: "Hello, thank you for calling Giga support. How can I assist you today?"
+
+    SessionAnalysis:
+      type: object
+      required:
+        - sentiment
+      properties:
+        sentiment_reasoning:
+          type: array
+          items:
+            type: string
+          description: AI-generated reasoning behind the sentiment analysis
+          example: 
+            - "The customer starts with a neutral tone when describing their account connection issue."
+            - "The customer becomes more positive as the agent provides helpful instructions."
+            - "By the end of the call, the customer expresses gratitude and satisfaction with the resolution."
+        summary:
+          type: string
+          description: Summary of the call
+          example: "Customer needed help connecting their account to a new device. The agent provided step-by-step instructions, and the issue was successfully resolved."
+        sentiment:
+          type: string
+          description: Overall sentiment of the call
+          enum: ["very_happy", "happy", "neutral", "unhappy"]
+          example: "happy"
+        tags:
+          type: array
+          items:
+            type: string
+          description: Relevant tags for the call
+          example: ["account connection", "device setup", "troubleshooting"]
+        transfer_summary:
+          type: string
+          description: A summary of the conversation providing full context for a human agent to continue the conversation (provided if transfer summary is enabled)
+          example: "Customer called about a billing discrepancy on their latest invoice. They were charged twice for the premium plan. Agent verified the duplicate charge and initiated a refund, but the customer needs to speak with billing to confirm the refund timeline."
+
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "Invalid or missing API key"

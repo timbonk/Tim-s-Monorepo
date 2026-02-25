@@ -1,0 +1,46 @@
+name: Deploy Chat Pump
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+    paths:
+      - 'agents/**'
+      - 'shared/**'
+      - '.github/workflows/deploy-chat-pump.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy Chat Pump
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agents
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      ENV: ${{ github.ref == 'refs/heads/main' && 'prod' || 'dev' }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Deploy chat pump
+        run: |
+          chmod +x deploy_chat_pump.sh
+          ./deploy_chat_pump.sh

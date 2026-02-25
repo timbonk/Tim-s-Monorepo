@@ -1,0 +1,56 @@
+---
+title: "Global Variables"
+description: "Variables available to the agent throughout the conversation."
+sidebarTitle: "Global Variables"
+mode: "wide"
+---
+
+## Working with global variables
+
+Global variables provide a persistent state management system for AI agents throughout a conversation. They allow agents to access and update key information across turns, maintaining context from custom code executions, API calls, and user interactions. This includes:
+
+- Policies
+- API responses
+- Custom code execution results
+- User-provided information
+- System initialization data
+
+## Global variables schema
+
+Any valid flat, 1-level deep JSON schema is accepted.
+
+```json
+// Getting started (minimum requirements)
+{
+  "type": "object",
+  "properties": {}
+}
+
+
+// Example schema
+{
+  "type": "object",
+  "title": "Hotel Schema",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "required": [
+    "propertyID",
+    "currentDate",
+    "phoneNumber"
+  ],
+  "properties": {
+    "propertyID": {
+      "type": "string",
+      "description": "Hotel property ID"
+    },
+    "currentDate": {
+      "type": "string",
+      "description": "Current date"
+    },
+    "phoneNumber": {
+      "type": "string",
+      "decription": "Phone number of the caller"
+    }
+  },
+  "description": "Schema for getting hotel property details"
+}
+```

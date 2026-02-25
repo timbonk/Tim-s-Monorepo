@@ -1,0 +1,18 @@
+version: v2
+name: chat-webhook-worker
+services:
+  - name: prod-worker
+    run: venv/bin/python3 -m communication_manager.webhooks.worker
+    type: worker
+    instances: 1
+    cpuCores: 2
+    ramMegabytes: 8192
+    terminationGracePeriodSeconds: 1200
+    sleep: false
+    serviceMeshEnabled: false
+build:
+  context: ./
+  method: docker
+  dockerfile: ./agents/Dockerfile
+envGroups:
+  - prod

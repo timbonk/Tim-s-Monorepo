@@ -1,0 +1,129 @@
+---
+title: "iOS"
+description: "Integrate the AI Concierge SDK in your iOS app"
+---
+
+<Warning>
+  Contact your Giga account manager to have this feature enabled for you and get integration help.
+</Warning>
+
+This page covers iOS-specific setup for the AI Concierge SDK. Use this if you are building a native iOS app.
+
+## Prerequisites
+
+- iOS 12 or higher
+- Swift 5 or higher
+- Xcode 13 or higher
+- Session token endpoint in your backend (see Session Tokens page)
+
+## Install the SDK
+
+Your account manager will provide access to the iOS SDK distribution. Add it to your project using Swift Package Manager or CocoaPods.
+
+## Initialize the Client
+
+Initialize the Giga AI Concierge client as early as possible in your app lifecycle. Your implementation should:
+
+- Provide a session token when requested
+- Refresh session tokens when they expire
+- Expose client-side tools if your agent uses them
+
+Example (API names may differ based on the SDK you receive):
+
+```swift
+import GigaConciergeSDK
+
+let client = GigaConciergeClient(
+  agentId: "<AGENT_ID>",
+  sessionTokenProvider: { /* call your backend */ },
+  sessionRefreshProvider: { /* call your backend */ }
+)
+
+client.connect()
+```
+
+## Register Client-Side Tools
+
+If your agent uses client-side tools (for example, Voice Navigation), register those handlers in your app. The AI Concierge SDK includes prebuilt Voice Navigation tool handlers you can register directly.
+
+```swift
+import GigaConciergeSDK
+// VoiceNavigationTools is part of the SDK
+
+client.registerTool("navigation.tap") { args in
+  return VoiceNavigationTools.tap(args)
+}
+```
+
+## Voice Navigation (Default Tools)
+
+Voice Navigation is a default set of client-side tools that let your agent tap, scroll, type, and take screenshots inside your iOS app. These tools are part of the AI Concierge SDK, not a separate SDK.
+
+### Route Tool Calls
+
+```swift
+import GigaConciergeSDK
+// VoiceNavigationTools is part of the SDK
+
+client.registerTool("navigation.tap") { args in
+  return VoiceNavigationTools.tap(args)
+}
+```
+
+### Supported Actions
+
+| Action | Notes |
+|--------|-------|
+| Tap at coordinate | Uses hitTest and accessibility activation |
+| Scroll by pixels | Uses UIScrollView content offset |
+| Type text | Uses first responder and UIKeyInput |
+| Screenshot | Captures the key window |
+
+### Coverage and Caveats
+
+- Works automatically with UIKit and standard SwiftUI views
+- Custom views without accessibility traits are not tappable
+- WKWebView content requires a JavaScript bridge
+- System alerts are limited due to a different window hierarchy
+- The app must be in the foreground to receive tool calls
+
+### Accessibility for Tap Target Discovery
+
+Voice Navigation discovers tap targets through the iOS accessibility tree. If a control is not discoverable with VoiceOver, it will not be discoverable for navigation tools.
+
+**SwiftUI custom views**
+
+```swift
+Image("checkout")
+  .onTapGesture { checkout() }
+  .accessibilityAddTraits(.isButton)
+  .accessibilityLabel("Checkout")
+```
+
+**UIKit custom views**
+
+```swift
+checkoutView.isAccessibilityElement = true
+checkoutView.accessibilityTraits = .button
+checkoutView.accessibilityLabel = "Checkout"
+```
+
+## Build Your UI
+
+Use the client to build any voice or chat UI you want. Subscribe to messages, connection status, and streaming events based on your product design.
+
+```swift
+client.onMessage { message in
+  // Render message in your UI
+}
+
+client.onConnectionStatus { status in
+  // Update UI state
+}
+```
+
+---
+
+## Next Step
+
+See the session token guide: [Session Tokens](/Docs/Integrations/ai-concierge/session-tokens)

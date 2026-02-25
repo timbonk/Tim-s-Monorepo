@@ -1,0 +1,184 @@
+/* Make text smaller */
+.blocknote-custom-styles .bn-container {
+  font-size: 0.9rem;
+  line-height: 1.4;
+  font-style: normal !important;
+}
+
+/* Make buttons on the left take up less space */
+.blocknote-custom-styles .bn-block-handle {
+  padding: 0 !important;
+  margin-right: 4px !important;
+}
+
+.blocknote-custom-styles .bn-block-content-wrapper {
+  padding-left: 0.5rem !important;
+}
+
+/* Increase spacing between blocks */
+.blocknote-custom-styles .bn-block {
+  margin: 0rem 0 !important; /* Increased from 0.1rem to 0.5rem - reverted back for testing */
+  padding: 0.1rem 0 !important;
+}
+
+/* Style for blocks with diff changes */
+.blocknote-custom-styles [data-has-diff-changes='true'] {
+  background-color: rgba(255, 255, 0, 0.1);
+  border-left: 3px solid #ffcc00;
+}
+a .blocknote-custom-styles .bn-container em {
+  font-style: normal;
+}
+
+/* Allow user formatting to still work */
+.blocknote-custom-styles
+  .bn-container
+  [data-content-type='inlineContent'][data-content-format='italic'] {
+  font-style: italic;
+}
+
+/* Style for action blocks */
+.blocknote-custom-styles .action-block {
+  margin: 0.1rem 0 !important;
+}
+
+/* Make action blocks non-editable */
+.blocknote-custom-styles .action-block [contenteditable='true'] {
+  cursor: pointer;
+}
+
+/* Menu item sizing with proper alignment */
+.bn-suggestion-menu-item {
+  height: 40px !important;
+  margin: 0 !important;
+  padding: 4px !important;
+
+  /* These are crucial for alignment */
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* Fix icon alignment */
+.bn-suggestion-menu-item-icon,
+.bn-suggestion-menu-item svg,
+.bn-suggestion-menu-item div,
+.bn-suggestion-menu-item > *:first-child {
+  display: flex !important;
+  justify-content: center !important;
+}
+
+/* Text sizing and alignment */
+.bn-suggestion-menu-item p,
+.bn-suggestion-menu-item-title,
+.bn-suggestion-menu-item span {
+  font-size: 12px !important;
+  line-height: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Ensure consistent spacing between icon and text */
+.bn-suggestion-menu-item-icon + *,
+.bn-suggestion-menu-item > *:first-child + * {
+  margin-left: 6px !important;
+}
+
+/* Completely remove descriptions from slash menu items - more specific selectors */
+.bn-suggestion-menu .bn-suggestion-item-description,
+.bn-suggestion-menu div[class*='description'],
+.bn-suggestion-menu span[class*='description'],
+.bn-suggestion-menu p[class*='description'] {
+  display: none !important;
+  height: 0 !important;
+  width: 0 !important;
+  overflow: hidden !important;
+  position: absolute !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Force single-line items */
+.bn-suggestion-menu .bn-suggestion-item {
+  padding: 0px 0px !important;
+  height: 24px !important;
+  max-height: 24px !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+}
+
+/* Make sure the title is the only visible element */
+.bn-suggestion-menu .bn-suggestion-item-title {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Completely disable hover effects for the spacer item */
+.bn-suggestion-menu [data-id='spacer-item'],
+.bn-suggestion-menu [data-id='spacer-item']:hover,
+.bn-suggestion-menu [data-id='spacer-item']:active,
+.bn-suggestion-menu [data-id='spacer-item']:focus {
+  background-color: transparent !important;
+  pointer-events: none !important;
+  cursor: default !important;
+  height: 12px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  outline: none !important;
+  opacity: 0 !important;
+}
+
+/* Hide the title for the spacer item */
+.bn-suggestion-menu [data-id='spacer-item'] * {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.bn-suggestion-menu-item[aria-selected='true'] {
+  background-color: transparent !important;
+}
+
+/* Only apply hover effects on actual hover, not default selection */
+.bn-suggestion-menu-item:hover {
+  background-color: rgba(0, 120, 215, 0.15) !important;
+}
+
+/* For keyboard navigation, you can still show a subtle indicator if needed */
+.bn-suggestion-menu-item[aria-selected='true']:not(:hover) {
+  border-left: 2px solid rgba(200, 200, 200, 0.5) !important;
+  padding-left: 2px !important;
+}
+
+/* Override any other styles that might be causing the issue */
+.bn-suggestion-menu-item {
+  background-color: transparent !important;
+}
+
+/* Make headings smaller */
+.blocknote-custom-styles .bn-container h1 {
+  font-size: 1.7rem !important; /* Default is usually around 2rem */
+}
+
+.blocknote-custom-styles .bn-container h2 {
+  font-size: 1.5rem !important; /* Default is usually around 1.5rem */
+}
+
+.blocknote-custom-styles .bn-container h3 {
+  font-size: 1.1rem !important; /* Default is usually around 1.25rem */
+}
+
+.blocknote-highlight,
+.blocknote-highlight .bn-block,
+.blocknote-highlight .bn-block-content {
+  background: #ffe066 !important; /* or your preferred color */
+  transition: background 0.5s;
+}
+
+/* Override Mantine tooltip styles for Radix tooltips in BlockNote */
+[data-radix-popper-content-wrapper] [role='tooltip'] {
+  background-color: #171717 !important;
+  color: #fafafa !important;
+}

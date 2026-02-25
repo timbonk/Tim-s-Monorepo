@@ -1,0 +1,862 @@
+{
+  "recording_url": "https://call-recordings-gigaml.s3.us-east-1.amazonaws.com/room_66dfe29a-fcd3-476a-ad2c-beb028a0c373-recording.mp4",
+  "agent_id": "agent_7a448e1e-0414-4b1c-a5c1-4ecac669ad3b",
+  "agent_name": "Marissa",
+  "finished_at": 1770748231779,
+  "created_at": 1770748186737,
+  "external_conversation_id": null,
+  "language": "en-US",
+  "incorrect_interrupts": 0,
+  "agent_config": {
+    "use_sandbox_executor": false,
+    "background_sound_config": {
+      "volume": 1,
+      "sound": "none"
+    },
+    "max_tool_calls": 2,
+    "voice_provider": "elevenlabs",
+    "warm_transfer_config": {
+      "instructions": "",
+      "enabled": false,
+      "default_outbound_trunk_sid": ""
+    },
+    "inactivity_config": {
+      "max_timeout": 240,
+      "use_dynamic_timeout": true,
+      "min_timeout": 180,
+      "initial": {
+        "close_at_end": false,
+        "steps": [
+          {
+            "sample_messages": [
+              "Hey, sorry I may not be able to hear you. Are you able to speak louder or talk closer to your phone?"
+            ],
+            "timeout": 30
+          }
+        ],
+        "enabled": false,
+        "timeout": 10
+      },
+      "close_at_end": true,
+      "steps": [
+        {
+          "sample_messages": ["Hello, are you still there?"],
+          "timeout": 30
+        },
+        {
+          "sample_messages": [
+            "Please reach out if you need any further assistance."
+          ],
+          "timeout": 60
+        }
+      ],
+      "enabled": true
+    },
+    "language": "en-US",
+    "team_id": "d0d8c51e-1acd-48ed-9256-350f002cadf1",
+    "recording_config": {
+      "record_audio": true,
+      "save_chat_history": true,
+      "redact_pii": false,
+      "recording_url_expiry_seconds": 3600
+    },
+    "min_silence_duration": 0.4,
+    "initialization_code": "",
+    "outbound_trunk_sid": "",
+    "sensitivity_threshold": 0.7,
+    "transferable_to_agents": [],
+    "client_side_tools": [],
+    "starting_static_message": null,
+    "postprocessing_code": "",
+    "id": "agent_7a448e1e-0414-4b1c-a5c1-4ecac669ad3b",
+    "sms_config": {
+      "send_if_unanswered": false,
+      "send_on_call_start": false,
+      "send_if_answered": false,
+      "answered_sms_instructions": "Send this message to the user: Thank you for speaking with me today. Let me know if there's anything else I can help with.",
+      "call_start_sms_instructions": "Send this message to the user: Hello, this is {agent_name} from {org_name}. I'm calling to assist you—when you have a moment, please answer the call. Thank you!",
+      "unanswered_sms_instructions": "Send this message to the user: Hi there! Sorry I missed you. This is your AI assistant - I'll follow up soon.",
+      "enabled": false
+    },
+    "preprocessing_code": "",
+    "rag_config": {
+      "contextual_query": true,
+      "final_doc_count": 5,
+      "minimum_similarity": 0.2,
+      "rag_context_window": 15,
+      "kb_configs": [
+        {
+          "num_docs": 3,
+          "kb_id": "kb_30494727-6830-43e0-a9e2-4468c5951efe",
+          "priority": 1
+        }
+      ],
+      "rag_query_window": 4
+    },
+    "repeat_session_config": {
+      "fields_to_match": ["from_number", "to_number"],
+      "lookback_minutes": 2880,
+      "enabled": true
+    },
+    "voice_id": "xlZUmEAVvodwMwBwnSV6",
+    "dynamic_speed": false,
+    "version": 0,
+    "human_transfer_config": {
+      "instructions": "",
+      "transfer_reasons": [],
+      "transfer_summary_instructions": "Generate transfer summary with a maximum of 250 characters",
+      "enable_ivr_input": false,
+      "enabled": true,
+      "use_variation": true,
+      "delay_seconds": 0,
+      "welcome_messages": [
+        {
+          "delay": 0,
+          "text": "Hi. How can I help you today?"
+        }
+      ]
+    },
+    "hallucination_detection_config": {
+      "correction_message": "Actually, hold on. Let me correct that.",
+      "enabled": false
+    },
+    "should_transfer_using_sip_refer": true,
+    "org_id": "23d3159f-d9b8-474d-8f3a-665d922e6bbe",
+    "dwr_config": {
+      "traffic_percentage": 100,
+      "sms": {
+        "template": "",
+        "traffic_percentage": 0,
+        "phone_number": null,
+        "reply_window_hours": 24,
+        "enabled": false
+      },
+      "csat": {
+        "feedback_enabled": true,
+        "feedback_question": "Thanks for your feedback. Why did you give {csat_score}?",
+        "question": "On a scale of {scale_min} to {scale_max}, with {scale_max} being extremely satisfied, how satisfied were you with your experience today?",
+        "scale_max": 5,
+        "scale_min": 1,
+        "enabled": true,
+        "feedback_threshold": 3
+      },
+      "enabled": true
+    },
+    "name": "Toast Troubleshooting Agent",
+    "prev_transfers": [],
+    "actions": [],
+    "dtmf_config": {
+      "delay_after_press_ms": 1000,
+      "enabled": false
+    },
+    "description": "",
+    "system_prompt": "You are a helpful assistant",
+    "all_possible_transferable_agents": [],
+    "boosted_words": [],
+    "voice_model": "eleven_flash_v2_5",
+    "voicemail_config": {
+      "instructions": "Send this message to the user: Hi there! Sorry I missed you. This is your AI assistant - I'll follow up soon.",
+      "enabled": false
+    },
+    "executable_code_blocks": [
+      {
+        "code": "",
+        "is_active": true,
+        "input_schema": {
+          "type": "object",
+          "required": ["utterance"],
+          "properties": {
+            "utterance": {
+              "description": "The street address number OR the zip code of the restaurant's location (e.g. formatted as a number like 555 or 94108)",
+              "type": "number"
+            }
+          }
+        },
+        "name": "get_location",
+        "description": "Tool to get the location with the street address number or zip code provided",
+        "timeout_ms": null
+      }
+    ],
+    "enable_hedged_llm_requests": false,
+    "allow_keypad_input_tool": false,
+    "initial_speaker": "AI_FIRST",
+    "initialization_schema": {
+      "type": "object",
+      "properties": {
+        "to_number": {
+          "description": "Your AI agent's phone number",
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "lastName": {
+              "description": "Customer last name",
+              "type": "string"
+            },
+            "firstName": {
+              "description": "Customer first name",
+              "type": "string"
+            },
+            "chosenName": {
+              "description": "Customer preferred or chosen name",
+              "type": "string"
+            },
+            "environment": {
+              "description": "Execution environment (e.g., development, production)",
+              "type": "string"
+            },
+            "phoneVerified": {
+              "description": "Whether the customer's phone number is verified",
+              "type": "boolean"
+            },
+            "fullName": {
+              "description": "Customer full name",
+              "type": "string"
+            },
+            "locationName_1": {
+              "description": "Location name",
+              "type": "string"
+            },
+            "userGuid": {
+              "description": "Unique user GUID",
+              "type": "string"
+            },
+            "locationGuid_1": {
+              "description": "Location GUID identifier",
+              "type": "string"
+            }
+          }
+        },
+        "from_number": {
+          "description": "The phone number of the user the AI is speaking to",
+          "type": "string"
+        },
+        "session_id": {
+          "description": "Unique session identifier for the contact",
+          "type": "string"
+        },
+        "language": {
+          "default": "english",
+          "description": "The language of the customer",
+          "type": "string",
+          "enum": ["unknown", "english", "spanish", "mandarin"]
+        },
+        "phone_number": {
+          "description": "ANI / caller phone number",
+          "type": "string"
+        },
+        "source": {
+          "description": "Source system initiating the call (e.g., five9)",
+          "type": "string"
+        },
+        "call_id": {
+          "description": "Unique call identifier",
+          "type": "string"
+        }
+      }
+    },
+    "close_ticket_config": {
+      "instructions": "",
+      "close_reasons": [
+        {
+          "name": "Customer satisfied",
+          "description": "The customer explicitly confirmed their issue is resolved said they dont need help with anything else and the conversation reached a natural conclusion"
+        }
+      ],
+      "enabled": true
+    },
+    "llm_model": {
+      "reasoning_effort": "none",
+      "model": "gpt-5.2-priority"
+    },
+    "experiment_id": null,
+    "system_prompt_config": {
+      "always_on_tools": ["get_location"],
+      "classifier_hedging_delay_ms": 400,
+      "enable_classifier_hedging": true,
+      "scenarios": [],
+      "base_prompt": "",
+      "enabled": true,
+      "classifier_primary_model": "gpt-4.1-mini-priority",
+      "classifier_backup_model": "gemini-2.0-flash"
+    },
+    "session_analysis_config": {
+      "sentiment_categories": {
+        "unhappy": "User expresses significant frustration or anger specifically directed towards the AI agent or the interaction itself. This indicates a strong negative reaction to the service provided by the agent.",
+        "very_happy": "User expresses satisfaction, gratitude, or positive sentiment. Shows any clear signs of happiness or appreciation for the service or interaction. Most needs appear to have been addressed, though perfection is not required.",
+        "happy": "User is satisfied with the resolution and service. Their needs were met adequately. Even if they are transferred, the conversation was successful.",
+        "neutral": "User neither expresses strong satisfaction nor dissatisfaction directed at the agent. This includes successful transfers, unresolved issues without agent-directed frustration, or mild expressions of dissatisfaction not aimed at the agent."
+      },
+      "resolution_statuses": {
+        "not_applicable": "The conversation did not involve an issue needing resolution (e.g., casual chat, no clear request).",
+        "abandoned": "The user's issue was not resolved and the conversation ended without a transfer.",
+        "resolved": "Clear, unambiguous evidence shows the user's issue was satisfactorily addressed."
+      }
+    },
+    "allow_send_sms_tool": false,
+    "smart_eou": false,
+    "dynamic_language": true,
+    "identity_config": {
+      "identities": [
+        {
+          "agent_name": "Marissa",
+          "gender": "female",
+          "timezone": "America/Los_Angeles",
+          "voice_settings": {
+            "voice_id": "xlZUmEAVvodwMwBwnSV6",
+            "voice_provider": "elevenlabs",
+            "voice_speed": 0.8
+          }
+        }
+      ],
+      "strategy": "random",
+      "probabilities": {
+        "0": 1
+      }
+    },
+    "agent_template_id": "agent_template_e317c534-17b3-4de3-bd99-8ef9dd1eb0df",
+    "variable_store_schema": {
+      "type": "object",
+      "properties": {
+        "to_number": {
+          "description": "Your AI agent's phone number",
+          "type": "string"
+        },
+        "lastName": {
+          "description": "Customer last name",
+          "type": "string"
+        },
+        "provided_phone_number": {
+          "description": "The provided phone number",
+          "type": "string"
+        },
+        "agent_name": {
+          "description": "Agent display name",
+          "type": "string"
+        },
+        "gender": {
+          "description": "Agent gender for personalization",
+          "type": "string"
+        },
+        "phoneVerified": {
+          "description": "Whether the customer's phone number is verified",
+          "type": "boolean"
+        },
+        "timezone": {
+          "description": "Agent timezone",
+          "type": "string"
+        },
+        "last_call_summary": {
+          "description": "Summary of the user's last call",
+          "type": "string"
+        },
+        "channel": {
+          "description": "Current channel (voice or chat)",
+          "type": "string"
+        },
+        "fullName": {
+          "description": "Customer full name",
+          "type": "string"
+        },
+        "session_id": {
+          "description": "Unique session identifier for the contact",
+          "type": "string"
+        },
+        "call_start_ts": {
+          "description": "The exact start date and time the call started",
+          "type": "number"
+        },
+        "conversation_call_id": {
+          "description": "Unique call identifier",
+          "type": "string"
+        },
+        "location_guid_1_missing": {
+          "description": "The location GUID status",
+          "type": "string"
+        },
+        "source": {
+          "description": "Source system initiating the call (e.g., five9)",
+          "type": "string"
+        },
+        "userGuid": {
+          "description": "Unique user GUID",
+          "type": "string"
+        },
+        "firstName": {
+          "description": "Customer first name",
+          "type": "string"
+        },
+        "chosenName": {
+          "description": "Customer preferred or chosen name",
+          "type": "string"
+        },
+        "environment": {
+          "description": "Execution environment (e.g., development, production)",
+          "type": "string"
+        },
+        "current_date": {
+          "description": "Current date string for prompts",
+          "type": "string"
+        },
+        "from_number": {
+          "description": "The phone number of the user the AI is speaking to",
+          "type": "string"
+        },
+        "locationName_1": {
+          "description": "Location name",
+          "type": "string"
+        },
+        "locationGuid_1": {
+          "description": "Location GUID identifier",
+          "type": "string"
+        },
+        "preferred_language": {
+          "description": "The langauge of the customer",
+          "type": "string"
+        }
+      }
+    },
+    "is_public": true,
+    "computer_use": false,
+    "min_speech_duration_seconds": 0.2,
+    "call_duration_config": {
+      "transfer_on_max_duration": false,
+      "max_duration_minutes": 60,
+      "enabled": false,
+      "transfer_phone_number": ""
+    },
+    "transcription_config": {
+      "zero_data_retention": false,
+      "service": "deepgram",
+      "prompt": null,
+      "smart_format": true
+    }
+  },
+  "parent_call_id": null,
+  "updated_at": 1770748271839,
+  "from_number": "",
+  "session_analysis": {
+    "summary": "User had Elo MSR issues. Awaiting account verification.",
+    "sentiment": "neutral",
+    "sentiment_reasoning": [
+      "User stated problem calmly.",
+      "No negative sentiment detected."
+    ],
+    "resolution_reasoning": [
+      "User ended call early.",
+      "Issue was not resolved."
+    ],
+    "custom_fields": [
+      {
+        "string_val": "Miami",
+        "name": "caller_location",
+        "field_type": "string"
+      },
+      {
+        "json_val": {
+          "Deflected__confirmed_resolution_": null,
+          "Deflected__resolved_": false,
+          "No_meaningful_engagement_with_AI_and_transferred": false,
+          "Engaged_meaningfully_with_AI_and_transferred": false,
+          "field_name": "No resolution; awaiting caller location/verification"
+        },
+        "name": "resolution_status",
+        "field_type": "object"
+      }
+    ],
+    "resolution_status": "abandoned",
+    "transfer_summary": "Customer called about Elo MSR not reading swipes. No resolution reached before call ended.",
+    "tags": ["Card Reader Detection Issues", "Hardware"]
+  },
+  "call_quality_metrics": {
+    "tts": {
+      "p95_ttfb": 0.13832304999959888,
+      "avg_ttfb": 0.1326977989997431
+    },
+    "startup": {
+      "time_to_first_ai_turn_ms": 8565
+    },
+    "e2e": {
+      "p95_e2e": 2.162259762528265,
+      "avg_e2e": 2.162259762528265
+    },
+    "llm": {
+      "p95_ttft": 1.6228360770001018,
+      "avg_ttft": 1.6228360770001018
+    }
+  },
+  "to_number": "",
+  "initialization_values": {
+    "to_number": "",
+    "environment": "dev",
+    "memory": {},
+    "data": {},
+    "from_number": "",
+    "session_id": "",
+    "language": "english",
+    "phone_number": "",
+    "source": "",
+    "call_id": ""
+  },
+  "duration_seconds": 45,
+  "sentiment_score": 0,
+  "experiment_id": null,
+  "call_medium": "websocket",
+  "repeat_session": false,
+  "intent": "Flex Terminal (Hardware)",
+  "hallucination_beta": {
+    "result": false,
+    "severity": "None",
+    "reasoning": null
+  },
+  "call_id": "room_66dfe29a-fcd3-476a-ad2c-beb028a0c373",
+  "agent_version": 0,
+  "is_outbound": null,
+  "environment": "dev",
+  "agent_template_id": "agent_template_e317c534-17b3-4de3-bd99-8ef9dd1eb0df",
+  "messages": [
+    {
+      "role": "assistant",
+      "sources": [],
+      "hallucination_reason": null,
+      "llm_ttft_ms": null,
+      "message_id": null,
+      "speech_id": "speech_f182ec0d41cb",
+      "eou_delay_ms": null,
+      "content": [
+        {
+          "text": "Hi , this is Marissa, a virtual agent from Toast support. This call is recorded for training and quality purposes. How can I help you today?",
+          "type": "text"
+        }
+      ],
+      "duration_ms": null,
+      "injected_scenario_ids": null,
+      "variable_store": {
+        "to_number": "",
+        "lastName": "",
+        "provided_phone_number": "",
+        "agent_name": "Marissa",
+        "gender": "female",
+        "phoneVerified": null,
+        "timezone": "America/Los_Angeles",
+        "last_call_summary": "",
+        "channel": "voice",
+        "fullName": "",
+        "session_id": "",
+        "call_start_ts": 4821.208156518,
+        "conversation_call_id": "",
+        "location_guid_1_missing": "The location GUID is unknown",
+        "source": "",
+        "userGuid": "",
+        "firstName": "",
+        "chosenName": "",
+        "environment": "development",
+        "current_date": "Tuesday, February 10, 2026 at 10 AM",
+        "from_number": "",
+        "locationName_1": null,
+        "locationGuid_1": null,
+        "preferred_language": "english"
+      },
+      "thinking_blocks": null,
+      "tool_call_id": null,
+      "tool_calls": null,
+      "e2e_latency_ms": null,
+      "tts_ttfb_ms": null,
+      "hallucination_full_text": null,
+      "hallucination_detected": false,
+      "timestamp": 6793
+    },
+    {
+      "role": "user",
+      "sources": [],
+      "hallucination_reason": null,
+      "llm_ttft_ms": null,
+      "message_id": null,
+      "speech_id": null,
+      "eou_delay_ms": null,
+      "content": [
+        {
+          "text": "Hi. Can you tell me",
+          "type": "text"
+        }
+      ],
+      "duration_ms": null,
+      "injected_scenario_ids": null,
+      "variable_store": {
+        "to_number": "",
+        "lastName": "",
+        "provided_phone_number": "",
+        "agent_name": "Marissa",
+        "gender": "female",
+        "phoneVerified": null,
+        "timezone": "America/Los_Angeles",
+        "last_call_summary": "",
+        "channel": "voice",
+        "fullName": "",
+        "session_id": "",
+        "call_start_ts": 4821.208156518,
+        "conversation_call_id": "",
+        "location_guid_1_missing": "The location GUID is unknown",
+        "source": "",
+        "userGuid": "",
+        "firstName": "",
+        "chosenName": "",
+        "environment": "development",
+        "current_date": "Tuesday, February 10, 2026 at 10 AM",
+        "from_number": "",
+        "locationName_1": null,
+        "locationGuid_1": null,
+        "preferred_language": "english"
+      },
+      "thinking_blocks": null,
+      "tool_call_id": null,
+      "tool_calls": null,
+      "e2e_latency_ms": null,
+      "tts_ttfb_ms": null,
+      "hallucination_full_text": null,
+      "hallucination_detected": false,
+      "timestamp": 9837
+    },
+    {
+      "role": "assistant",
+      "sources": [
+        {
+          "id": "cd7e21bfe5bf85a332d0e03f0f82ec1b6cde5655d16ed8fe538e26fb35a9e400",
+          "source": "https://central.toasttab.com/s/article/Get-Started-With-the-Insight-Engage-Platform",
+          "title": "Get Started With the Insight Engage Platform"
+        },
+        {
+          "id": "429027c9c8c482d71f6f77c5a262e934ae5bf1d9265812361fce8e5c73986476",
+          "source": "https://doc.toasttab.com/doc/platformguide/index.html",
+          "title": "Navigate Toast Platform Guides from the Platform Guide Index"
+        },
+        {
+          "id": "8a146df0182892c82702acd7a00b593e4701285b9bea660b943c79e0e97e05bb",
+          "source": "https://doc.toasttab.com/doc/platformguide/adminDataExportFieldReference.html",
+          "title": "Understand Toast Data Export Fields and File Formats"
+        }
+      ],
+      "hallucination_reason": null,
+      "llm_ttft_ms": null,
+      "message_id": null,
+      "speech_id": "speech_9db6cd6d3359",
+      "eou_delay_ms": null,
+      "content": [
+        {
+          "text": "Hi , this is Marissa, a virtual agent from Toast support. This call is recorded for training and quality purposes. How can I help you today?",
+          "type": "text"
+        }
+      ],
+      "duration_ms": null,
+      "injected_scenario_ids": null,
+      "variable_store": {
+        "to_number": "",
+        "lastName": "",
+        "provided_phone_number": "",
+        "agent_name": "Marissa",
+        "gender": "female",
+        "phoneVerified": null,
+        "timezone": "America/Los_Angeles",
+        "last_call_summary": "",
+        "channel": "voice",
+        "fullName": "",
+        "session_id": "",
+        "call_start_ts": 4821.208156518,
+        "conversation_call_id": "",
+        "location_guid_1_missing": "The location GUID is unknown",
+        "source": "",
+        "userGuid": "",
+        "firstName": "",
+        "chosenName": "",
+        "environment": "development",
+        "current_date": "Tuesday, February 10, 2026 at 10 AM",
+        "from_number": "",
+        "locationName_1": null,
+        "locationGuid_1": null,
+        "preferred_language": "english"
+      },
+      "thinking_blocks": null,
+      "tool_call_id": null,
+      "tool_calls": null,
+      "e2e_latency_ms": null,
+      "tts_ttfb_ms": null,
+      "hallucination_full_text": null,
+      "hallucination_detected": false,
+      "timestamp": 15777
+    },
+    {
+      "role": "user",
+      "sources": [],
+      "hallucination_reason": null,
+      "llm_ttft_ms": null,
+      "message_id": null,
+      "speech_id": null,
+      "eou_delay_ms": null,
+      "content": [
+        {
+          "text": "can you tell me I'm having issues with my Elo MSR.",
+          "type": "text"
+        }
+      ],
+      "duration_ms": null,
+      "injected_scenario_ids": null,
+      "variable_store": {
+        "to_number": "",
+        "lastName": "",
+        "provided_phone_number": "",
+        "agent_name": "Marissa",
+        "gender": "female",
+        "phoneVerified": null,
+        "timezone": "America/Los_Angeles",
+        "last_call_summary": "",
+        "channel": "voice",
+        "fullName": "",
+        "session_id": "",
+        "call_start_ts": 4821.208156518,
+        "conversation_call_id": "",
+        "location_guid_1_missing": "The location GUID is unknown",
+        "source": "",
+        "userGuid": "",
+        "firstName": "",
+        "chosenName": "",
+        "environment": "development",
+        "current_date": "Tuesday, February 10, 2026 at 10 AM",
+        "from_number": "",
+        "locationName_1": null,
+        "locationGuid_1": null,
+        "preferred_language": "english"
+      },
+      "thinking_blocks": null,
+      "tool_call_id": null,
+      "tool_calls": null,
+      "e2e_latency_ms": null,
+      "tts_ttfb_ms": null,
+      "hallucination_full_text": null,
+      "hallucination_detected": false,
+      "timestamp": 16983
+    },
+    {
+      "role": "assistant",
+      "sources": [
+        {
+          "id": "e210054932bf086debe5393f149ebb887cb9213e8d54db84284efea50ad64412",
+          "source": "https://central.toasttab.com/s/article/Troubleshooting-ELO-Attached-Reader-MSR",
+          "title": "Troubleshoot Elo Attached MSR Not Reading Card Swipes"
+        },
+        {
+          "id": "a1da673fb9443bcf7c25be646621bbad9261bcba034962473541a538ae88387c",
+          "source": "https://central.toasttab.com/s/article/Removing-Elo-Magnetic-Card-Reader-to-use-EMV",
+          "title": "Remove Magnetic Card Reader (MSR) to Use EMV on Toast Terminals"
+        },
+        {
+          "id": "3d224d7c9a6656f295c5b9ea4f2cbff1dcd6d772587d7533fefcfdd8d86b28be",
+          "source": "https://central.toasttab.com/s/article/Troubleshooting-your-Magnetic-Stripe-Card-Reader",
+          "title": "Troubleshoot Magnetic Stripe Card Reader Not Registering Swipes"
+        }
+      ],
+      "hallucination_reason": null,
+      "llm_ttft_ms": 1622.8360770001018,
+      "message_id": null,
+      "speech_id": "speech_6dfe24682ba0",
+      "eou_delay_ms": 401.10063552856445,
+      "content": [
+        {
+          "text": "Got it — you’re having trouble with an Elo MSR not reading swipes, right? Before I can help, I need to make sure I have the right location pulled up for your account. Could you confirm the street address number or zip code of the location?",
+          "type": "text"
+        }
+      ],
+      "duration_ms": null,
+      "injected_scenario_ids": [
+        "elo_msr/dynamag_magnetic_stripe_reader",
+        "card_reader_decision_flow"
+      ],
+      "variable_store": {
+        "to_number": "",
+        "lastName": "",
+        "provided_phone_number": "",
+        "agent_name": "Marissa",
+        "gender": "female",
+        "phoneVerified": null,
+        "timezone": "America/Los_Angeles",
+        "last_call_summary": "",
+        "channel": "voice",
+        "fullName": "",
+        "session_id": "",
+        "call_start_ts": 4821.208156518,
+        "conversation_call_id": "",
+        "location_guid_1_missing": "The location GUID is unknown",
+        "source": "",
+        "userGuid": "",
+        "firstName": "",
+        "chosenName": "",
+        "environment": "development",
+        "current_date": "Tuesday, February 10, 2026 at 10 AM",
+        "from_number": "",
+        "locationName_1": null,
+        "locationGuid_1": null,
+        "preferred_language": "english"
+      },
+      "thinking_blocks": null,
+      "tool_call_id": null,
+      "tool_calls": null,
+      "e2e_latency_ms": 2162.259762528265,
+      "tts_ttfb_ms": 138.32304999959888,
+      "hallucination_full_text": null,
+      "hallucination_detected": false,
+      "timestamp": 28056
+    }
+  ],
+  "api_metrics": [
+    {
+      "duration_ms": 51,
+      "args": "{}",
+      "name": "initialization_code",
+      "type": "system",
+      "status": "success"
+    },
+    {
+      "duration_ms": 9.031057357788086,
+      "args": "{}",
+      "name": "post_conversation_code",
+      "status": "failure"
+    }
+  ],
+  "dwr": {
+    "capture_method": "voice",
+    "question_asked": false
+  },
+  "tool_logs_v2": [
+    {
+      "duration_ms": 51,
+      "output": "",
+      "success": true,
+      "name": "initialization_code",
+      "logs": [
+        {
+          "msg": "start_of_call_datetime: 4821.208156518",
+          "level": "INFO"
+        },
+        {
+          "msg": "DEBUG: entered init block",
+          "level": "INFO"
+        },
+        {
+          "msg": "init values: {'from_number': '', 'to_number': '', 'memory': {}, 'data': {}, 'source': '', 'call_id': '', 'language': 'english', 'session_id': '', 'phone_number': '', 'environment': 'dev'}",
+          "level": "INFO"
+        }
+      ],
+      "timestamp": 1770748186333
+    },
+    {
+      "duration_ms": 9.031057357788086,
+      "output": null,
+      "success": false,
+      "name": "post_conversation_code",
+      "logs": [],
+      "timestamp": 1770748271271
+    }
+  ],
+  "status": "user_ended",
+  "reason": "customer_hangup"
+}

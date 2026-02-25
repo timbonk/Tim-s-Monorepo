@@ -1,0 +1,46 @@
+---
+title: "Prerequisites"
+description: "What you need before installing the React Native AI Concierge SDK"
+---
+
+## Prerequisites
+
+### React Native
+
+- 0.60 or higher
+
+### iOS
+
+Don't forget to run `pod install` 
+
+- Cocoapods 1.10 or higher
+- iOS 12.0 or higher
+- `NSMicrophoneUsageDescription` needs to be defined in your `Info.plist`
+
+### Android
+
+- Add the following permissions to `android/app/src/main/AndroidManifest.xml` before the `<application>` section
+
+```
+<uses-feature android:name="android.hardware.audio.output" />
+<uses-feature android:name="android.hardware.microphone" />
+
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+<uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+<uses-permission android:name="android.permission.INTERNET" />
+
+<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+```
+
+- Enable Java 8 support if you haven't already in `android/app/build.gradle` inside of the `android` section
+
+```
+compileOptions {
+	sourceCompatibility JavaVersion.VERSION_1_8
+	targetCompatibility JavaVersion.VERSION_1_8
+}
+```

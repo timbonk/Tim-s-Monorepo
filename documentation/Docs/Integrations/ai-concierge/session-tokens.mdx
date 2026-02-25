@@ -1,0 +1,72 @@
+---
+title: "Session Tokens"
+description: "How to authenticate your React Native AI Concierge SDK"
+---
+
+You will need to generate temporary Giga session tokens from your backend using your Giga API key to authenticate your Giga client with Giga servers.
+
+Learn more about authenticating [here](/API-references/Authentication-Security).
+
+<RequestExample>
+
+```bash Generate a Session Token
+curl --request POST \
+  --url https://agents.gigaml.com/v1/session/init \
+  --header 'Authorization: Bearer <GIGA_API_KEY>'
+```
+
+
+```bash Refresh a Session Token
+curl --request POST \
+  --url https://agents.gigaml.com/v1/session/refresh \
+  --header 'Authorization: Bearer <GIGA_API_KEY>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "session_id": "<SESSION_ID>"
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json Generate a Session Token
+{ "session_token": "<TEMPORARY_SESSION_TOKEN>", "session_id": "<SESSION_ID>" }
+```
+
+
+```json Refresh a Session Token
+{ "session_token": "<TEMPORARY_SESSION_TOKEN>" }
+```
+
+</ResponseExample>
+
+## Generate a Session Token
+
+The `POST /v1/session/init` endpoint creates a temporary session token that you can use
+
+### Response
+
+<ResponseField name="session_id" type="string" required>
+  An ID for the session.
+</ResponseField>
+
+<ResponseField name="session_token" type="string" required>
+  A temporary session token. Be sure to use the refresh endpoint on expiry.
+</ResponseField>
+
+## Refresh a Session Token
+
+The `POST /v1/session/refresh` endpoint allows you to refresh your session and issues a new temporary session token
+
+### Request
+
+<ParamField path="session_id" type="string" required>
+  The session you want to refresh.
+</ParamField>
+
+### Response
+
+<ResponseField name="session_token" type="string" required>
+  A temporary session token. Be sure to use the refresh endpoint on expiry.
+</ResponseField>

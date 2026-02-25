@@ -1,0 +1,36 @@
+# workflows/ specific patterns only
+# (venv, .venv, .env, __pycache__, .vscode, .cursor already in root)
+
+# Python in workflows (if any)
+new.txt
+
+# Node.js
+node_modules
+
+# AI tools
+*.aider*
+
+# Data files
+*.json
+*.jsonl
+# Exception: allow sales targets JSON files
+!frontend/app/(dashboard)/dashboard/sales_targets.json
+!frontend/app/(dashboard)/insights/sales_targets_insights.json
+!frontend/app/(dashboard)/insights/sales_targets_insights_list.json
+!frontend/app/(dashboard)/qa-view/sales_targets_aqa_charts.json
+!frontend/app/(dashboard)/qa-view/sales_targets_aqa_metrics.json
+!frontend/packages/ui/Table/Table.stories.json
+
+# Database
+db
+
+# Lock files, except yarn.lock
+*.lock
+!yarn.lock
+
+# Config files
+CLAUDE.md
+.envrc
+
+# storybook files
+storybook-static

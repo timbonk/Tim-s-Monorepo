@@ -1,0 +1,305 @@
+---
+title: "Translation Agent Configuration"
+description: "How to wire Amazon Connect to Giga's translation voice agent using two Lambdas."
+---
+
+## Overview
+
+This guide covers the end-to-end setup to run the Translation Agent through Amazon Connect using two AWS Lambda functions: one to create a translation session and launch the outbound leg (Flow 1), and another to fetch initialization values in the agent-side queue flow (Flow 2).
+
+<Note>
+  **Two call legs:**
+  
+  - **Flow 1 (Customer inbound):** Customer → Connect → translation room
+  - **Flow 2 (Agent-side inbound to queue):** Giga calls Connect using a **rolling/proxy number** → queue → live agent
+  
+  Lambda 2 runs in **Flow 2**, so `CustomerEndpoint.Address` refers to the **rolling/proxy calling number**, not the end-customer ANI.
+</Note>
+
+## Prerequisites
+
+- Giga API key
+- Agent template ID for the translation agent
+- Translation service URL and Agents API URL from Giga
+- Amazon Connect instance with an inbound phone number and a queue ready for routing
+
+<Note>
+  All configuration values are provided to the Lambdas as environment variables in the Lambda console (Configuration → Environment variables).
+</Note>
+
+## Lambda 1: Initiate translation session, outbound leg, and initialize caller leg
+
+Use this function to create the translation session, start the outbound call leg, and initialize the caller leg.
+
+### Environment variables
+
+| Name | Required | Description |
+| --- | --- | --- |
+| `API_KEY` | Yes | Giga API key |
+| `TRANSLATION_SERVICE_URL` | Yes | Base URL for the Translation Service (https://web-13662-9d860e97-dmddpwo8.onporter.run/translation/sessions) |
+| `AGENTS_API_URL` | Yes | Base URL for the Agents API (https://agents.gigaml.com). |
+| `AGENT_TEMPLATE_ID` | Yes | Translation agent template ID |
+| `OUTBOUND_TARGET_NUMBER` | Yes | Phone number connected to your second AWS Connect flow (Flow 2). This flow extracts the necessary ingress/egress values and routes to the queue where the live agent will answer. |
+| `LANGUAGE_A` | No | Caller language code |
+| `LANGUAGE_B` | No | Agent language code |
+| `SILENCE_DELAY_MS_A` | No | Silence timeout for language A (default `1200`) |
+| `SILENCE_DELAY_MS_B` | No | Silence timeout for language B (default `1200`) |
+
+### Runtime and handler
+
+- Runtime: Python 3.12 (or latest supported)
+- Handler: `lambda_handler` from the code below
+
+### Code
+
+```python
+import json
+import os
+import urllib.request
+import urllib.error
+
+REQUIRED_ENV = [
+    "API_KEY",
+    "TRANSLATION_SERVICE_URL",
+    "AGENTS_API_URL",
+    "AGENT_TEMPLATE_ID",
+]
+
+OUTBOUND_TARGET_NUMBER = os.getenv("OUTBOUND_TARGET_NUMBER")
+
+def _auth_headers(json_body=False):
+    api_key = os.environ["API_KEY"]
+    h = {"Authorization": f"Bearer {api_key}"}
+    if json_body:
+        h["Content-Type"] = "application/json"
+    return h
+
+def _post_json(url, payload):
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        url, data=data, headers=_auth_headers(json_body=True), method="POST"
+    )
+    try:
+        with urllib.request.urlopen(req) as resp:
+            return resp.status, resp.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as e:
+        try:
+            body = e.read().decode("utf-8", errors="replace")
+        except Exception:
+            body = str(e)
+        return e.code or 0, body
+    except Exception as e:
+        return 0, f"{type(e).__name__}: {e}"
+
+def _contact_data(event):
+    if not isinstance(event, dict):
+        return {}
+    return event.get("Details", {}).get("ContactData", {}) or {}
+
+def lambda_handler(event, context):
+
+    missing = [k for k in REQUIRED_ENV if k not in os.environ]
+    if missing:
+        return {"statusCode": 200, "body": json.dumps({"error": True, "stage": "env", "missing": missing})}
+
+    cd = _contact_data(event)
+    contact_id = cd.get("ContactId")
+    initial_contact_id = cd.get("InitialContactId")
+
+    caller_number = (cd.get("CustomerEndpoint") or {}).get("Address")
+
+    translation_url = os.environ["TRANSLATION_SERVICE_URL"].rstrip("/")
+    agents_url = os.environ["AGENTS_API_URL"].rstrip("/")
+    agent_template_id = os.environ["AGENT_TEMPLATE_ID"]
+
+    lang_a = os.getenv("LANGUAGE_A")
+    lang_b = os.getenv("LANGUAGE_B")
+    sda = int(os.getenv("SILENCE_DELAY_MS_A", "1200"))
+    sdb = int(os.getenv("SILENCE_DELAY_MS_B", "1200"))
+
+    st, body = _post_json(
+        translation_url,
+        {"language_a": lang_a, "language_b": lang_b, "silence_delay_ms_a": sda, "silence_delay_ms_b": sdb},
+    )
+    if st != 200:
+        return {"statusCode": 200, "body": json.dumps({"error": True, "stage": "translation_session", "status": st, "body": body})}
+
+    session = json.loads(body)
+    session_id = session.get("session_id")
+
+    a_ingress = session["language_a"]["ingress_url"]
+    a_egress  = session["language_a"]["egress_url"]
+    b_ingress = session["language_b"]["ingress_url"]
+    b_egress  = session["language_b"]["egress_url"]
+
+    outbound_payload = {
+        "target_number": OUTBOUND_TARGET_NUMBER,
+        "ingress_url": b_ingress,
+        "egress_url": b_egress,
+        "initialization_values": {
+            "contact_id": contact_id,
+            "initial_contact_id": initial_contact_id,
+            "translation_session_id": session_id,
+            "caller_number": caller_number,
+        },
+        "agent_template_id": agent_template_id,
+    }
+
+    st2, body2 = _post_json(
+        f"{agents_url}/v1/translation/voice/initiate-translation-outbound",
+        outbound_payload,
+    )
+
+    call_id = None
+    backend_from_number = None 
+    if st2 == 200:
+        resp = json.loads(body2)
+        call_id = resp.get("call_id")
+        # from_number is the rolling/proxy phone number allocated by Giga for this outbound call
+        backend_from_number = resp.get("from_number")
+
+    st3 = 0
+    body3 = ""
+    # Only initialize if we successfully got the rolling number
+    if backend_from_number:
+        # Use the rolling/proxy number for initialization so Flow 2 can retrieve these values
+        init_payload = {
+            "from_number": backend_from_number,
+            "initialization_values": {
+                "ingress_websocket_url": a_ingress,
+                "egress_websocket_url": a_egress,
+                "mute": True,
+                "translation_session_id": session_id,
+            },
+        }
+        st3, body3 = _post_json(f"{agents_url}/v1/translation/voice/initialize", init_payload)
+
+    return {
+        "statusCode": 200,
+        "body": json.dumps({
+            "ok": (st2 == 200 and st3 == 200),
+            "translation_session_id": session_id,
+            "outbound": {"status": st2, "body": body2},
+            "initialize": {"status": st3, "body": body3},
+            "call_id": call_id,
+            "backend_from_number": backend_from_number,
+        }),
+    }
+```
+
+### Connect flow placement
+
+Attach this Lambda to the first flow:
+
+1. **Invoke AWS Lambda** block → select this function.
+2. On **Success**, connect to **Transfer to Agent's phone number** (use the `OUTBOUND_TARGET_NUMBER` - this is the phone number connected to Flow 2).
+3. On **Error**, route to **Disconnect**.
+
+**Flow layout reference:** Entry → Lambda (Initiate Translation) → Transfer to Agent's phone number (Flow 2) → Disconnect.
+
+## Lambda 2: Fetch initialization values in the agent-side queue flow (rolling/proxy number)
+
+Use this function to fetch initialization values for the agent-side queue flow. This Lambda runs in **Flow 2**, where Giga calls Connect using a rolling/proxy number, so `CustomerEndpoint.Address` refers to that rolling/proxy number, not the end-customer's phone number.
+
+### Environment variables
+
+| Name | Required | Description |
+| --- | --- | --- |
+| `API_KEY` | Yes | Giga API key for authorization |
+| `AGENTS_API_URL` | Yes | Base URL for the Agents API (https://agents.gigaml.com). |
+
+### Runtime and handler
+
+- Runtime: Python 3.12 (or latest supported)
+- Handler: `lambda_handler` from the code below
+
+### Code
+
+```python
+import json
+import urllib.parse
+import urllib.request
+import os
+
+def lambda_handler(event, context):
+    contact_data = (event.get("Details") or {}).get("ContactData", {})
+    # In the agent-side queue flow, CustomerEndpoint.Address is Giga's rolling/proxy number.
+    calling_number = (
+        contact_data.get("CustomerEndpoint", {}) or {}
+    ).get("Address")
+
+    if not calling_number:
+        raise Exception("CustomerEndpoint.Address not found (expected rolling/proxy number)")
+
+    agents_url = os.environ["AGENTS_API_URL"].rstrip("/")
+    # The phone_number query parameter should be the rolling/proxy number (the caller ID of the Giga leg calling into your agent queue flow).
+    encoded_number = urllib.parse.quote(calling_number, safe="")
+    url = (
+        f"{agents_url}/v1/translation/voice/"
+        f"get-translation-initialization-values?phone_number={encoded_number}"
+    )
+
+    req = urllib.request.Request(
+        url,
+        method="GET",
+        headers={
+            "Authorization": f"Bearer {os.environ['API_KEY']}",
+            "Accept": "application/json",
+        },
+    )
+
+    with urllib.request.urlopen(req) as resp:
+        resp_body = resp.read().decode("utf-8")
+
+    result = json.loads(resp_body)
+
+    print(json.dumps({
+        "calling_number": calling_number,
+        "backend_response": result
+    }))
+
+    return {
+        "statusCode": 200,
+        "body": json.dumps({
+            "initialization_values": result
+        }),
+    }
+```
+
+### Connect flow placement
+
+Attach this Lambda to the second flow:
+
+1. **Invoke AWS Lambda** block → select this function.
+2. On **Success**, pass output to **Set working queue**.
+3. On **Success** from **Set working queue**, connect to **Transfer to Queue**.
+4. Route **At capacity** and **Error** to **End flow / Resume**.
+5. Route any Lambda **Error** to **End flow / Resume**.
+
+**Flow layout reference:** Entry → Lambda (Initialization fetch) → Set working queue → Transfer to Queue → End flow / Resume.
+
+## Testing checklist
+
+- Call the Connect number and confirm the first Lambda returns `ok: true` in CloudWatch logs.
+- Verify the outbound leg rings the translation agent number and the caller leg holds.
+- Ensure the queue transfer completes and audio flows both ways through translation.
+- Confirm environment variables are present and correct in both Lambdas before publishing changes.
+
+## Debugging
+
+When troubleshooting issues, check the following in CloudWatch logs:
+
+- **InitiationMethod**: Log this field to verify which flow is executing.
+- **CustomerEndpoint.Address**: In Flow 2 (Lambda 2), this will contain the rolling/proxy number used by Giga to call into your agent queue flow, not the end-customer's phone number.
+
+Example log check:
+```python
+# Add to Lambda 2 for debugging
+print(json.dumps({
+    "InitiationMethod": contact_data.get("InitiationMethod"),
+    "CustomerEndpoint.Address": calling_number,
+}))
+```
+
+In Flow 2, you should see the rolling/proxy number in `CustomerEndpoint.Address`.
+

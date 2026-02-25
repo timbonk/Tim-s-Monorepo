@@ -1,0 +1,163 @@
+@import 'preflight.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  color-scheme: light;
+}
+
+/* Light Mode Colors - Neutral grays (no blue tint) */
+:root {
+  --color-background: #ffffff;
+  --color-background-secondary: #ffffff;
+  --color-hover: #f0f0f0;
+  --color-background-color: #f5f5f5;
+  --color-primary: #171717;
+  --color-secondary: #525252;
+  --color-brand: #171717;
+  --color-destructive: #dc2626;
+  --color-warning: #d97706;
+  --color-border: #e5e5e5;
+  --color-input: #171717;
+  --color-input-secondary: #ffffff;
+  --color-ring: #d4d4d4;
+  --color-placeholder: #a3a3a3;
+  --color-scrollbar: rgba(163, 163, 163, 0.6);
+  --color-skeleton: #e5e5e5;
+  /* Tooltip colors - inverted for contrast */
+  --color-tooltip-bg: #171717;
+  --color-tooltip-text: #fafafa;
+  /* Inline mention/action colors for BlockNote editor */
+  --color-mention-text: #0891b2;
+  --color-mention-bg: rgba(8, 145, 178, 0.12);
+  --color-action-text: #16a34a;
+  --color-action-bg: rgba(22, 163, 74, 0.12);
+  --color-action-disabled-text: #6b7280;
+  --color-action-disabled-bg: rgba(107, 114, 128, 0.1);
+  --atlas-glow: linear-gradient(
+    90deg,
+    rgba(124, 226, 254, 0.8) 0%,
+    rgba(0, 144, 255, 0.7) 28.16%,
+    rgba(110, 86, 207, 0.6) 66.58%,
+    rgba(214, 64, 159, 0.55) 100%
+  );
+  --atlas-panel-bg: rgba(255, 255, 255, 0.95);
+  --atlas-panel-border: rgba(23, 23, 23, 0.1);
+  --atlas-panel-shadow:
+    0px 0px 0px 1px rgba(23, 23, 23, 0.05), 0px 4px 12px -4px rgba(23, 23, 23, 0.15);
+  --atlas-panel-shadow-strong:
+    0px 0px 0px 1px rgba(23, 23, 23, 0.06), 0px 6px 16px -6px rgba(23, 23, 23, 0.2);
+  --atlas-panel-ring: rgba(115, 115, 115, 0.25);
+  --atlas-faq-bg:
+    linear-gradient(0deg, rgba(23, 23, 23, 0.03), rgba(23, 23, 23, 0.03)), rgba(255, 255, 255, 0.95);
+  --atlas-faq-hover-bg:
+    linear-gradient(0deg, rgba(23, 23, 23, 0.05), rgba(23, 23, 23, 0.05)), rgba(255, 255, 255, 0.98);
+}
+
+@layer base {
+  html {
+    font-family:
+      Space Grotesk,
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      Roboto,
+      Helvetica Neue,
+      Arial,
+      'Noto Sans',
+      sans-serif,
+      'Apple Color Emoji',
+      'Segoe UI Emoji',
+      'Segoe UI Symbol',
+      'Noto Color Emoji';
+    overscroll-behavior: none;
+  }
+  body {
+    overscroll-behavior: none;
+    background-color: var(--color-background);
+    color: var(--color-primary);
+  }
+}
+
+@layer components {
+  /*
+    Sidebar icon behavior:
+    - Active: keep vendor icon's original fills/colors.
+    - Inactive: force an outline/stroke look (like Lucide outline icons).
+  */
+  .giga-sidebar-icon-outline * {
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+  }
+
+  /* Ensure shapes that rely on fill still show up as an outline */
+  .giga-sidebar-icon-outline path,
+  .giga-sidebar-icon-outline rect,
+  .giga-sidebar-icon-outline circle,
+  .giga-sidebar-icon-outline polyline,
+  .giga-sidebar-icon-outline polygon,
+  .giga-sidebar-icon-outline line,
+  .giga-sidebar-icon-outline ellipse {
+    stroke-width: 1.5 !important;
+  }
+
+  /* CodeBlocks is visually dense; thinner outline reads cleaner */
+  .giga-sidebar-icon-outline[data-icon='CodeBlocks'] path {
+    fill: currentColor !important;
+    stroke: none !important;
+  }
+
+  /* CustomFields gear: inner circle looks off in outline mode; hide it */
+  .giga-sidebar-icon-outline[data-icon='CustomFields'] circle {
+    display: none !important;
+  }
+
+  /* Tickets: keep the inner dots filled even in outline mode */
+  .giga-sidebar-icon-outline[data-icon='Tickets'] circle {
+    fill: currentColor !important;
+    stroke: none !important;
+  }
+
+  /*
+    Insights: keep the sparkles/dots filled.
+    In the vendor SVG, the decorative bits are paths/circles with stroke="none".
+    Keep those filled, while letting the main container path remain outlined.
+  */
+  .giga-sidebar-icon-outline[data-icon='Insights'] path[stroke='none'],
+  .giga-sidebar-icon-outline[data-icon='Insights'] circle[stroke='none'] {
+    fill: currentColor !important;
+    stroke: none !important;
+  }
+
+  /*
+    Shared policies ("Policies" nav item):
+    This icon is visually dense and doesn't read well when forced into outline mode.
+    For inactive state, keep it filled (like CodeBlocks) so it stays crisp.
+  */
+  .giga-sidebar-icon-outline[data-icon='Policies'] path {
+    fill: currentColor !important;
+    stroke: none !important;
+  }
+}
+
+@supports (corner-shape: squircle) {
+  .squircle {
+    corner-shape: squircle;
+    corner-shape: superellipse(1);
+  }
+}
+
+.react-grid-item.react-grid-placeholder {
+  border-radius: 1rem !important;
+
+  background-color: var(--color-secondary) !important;
+}
+
+.dark {
+  color-scheme: dark;
+}

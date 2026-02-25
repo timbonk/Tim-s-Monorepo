@@ -1,0 +1,87 @@
+---
+title: "Initialization code"
+description: "Populate global variables before the conversation begins, providing context to the agent immediately."
+mode: "wide"
+sidebarTitle: "Initialization Code"
+---
+
+## Implementation
+
+- Initialization code runs before the conversation starts
+- May access both code blocks and actions
+- Returns a dictionary that updates the variable store
+- All returned values MUST match keys defined in the variable store schema
+
+## Initialization input schema
+
+Unlike chat agents, voice agents do not have an initialization input schema, but do have access to the caller's and agent's phone number by default. You can access and return the phone number to the global variables like this:
+
+```python
+# Initialization Function for Phone Calls
+# ---------------------------------------
+# This function runs at the start of each conversation to set up initial variables.
+
+# Input:
+# - For phone calls: 'to_number' (agent's phone) and 'from_number' (customer's phone) are automatically provided
+# - For web calls: these numbers will be None
+
+# Output:
+# - Returns a dictionary of values that will be available throughout the conversation
+
+# 1. Pull out the phone numbers (or get None on web calls)
+agent_phone: str | None  = initialization_values.get("to_number")
+customer_phone: str | None  = initialization_values.get("from_number")
+
+# 2. Run your custom code here
+# my_customer_preference = my_api_call(agent_phone)
+
+# 3. Return dictionary with all information we want available in our global variables
+# Values returned will be added to your global variables and can be used in API calls or interpolated into your policies
+return {
+    "user_id": "user_12345",
+    "phone_number": customer_phone
+  # "my_customer_preference": my_customer_preference
+}
+```
+
+## Callable functions
+
+The initialization code supports callable functions such as actions and code blocks. You may use initialization values provided and/or local variable generated in python. Multiple actions and/or code blocks may be used in your initialization code.
+
+```python
+# Example - Callable function
+# Remember these functions must exist in "Actions" or "Code blocks"
+initialization_values = dict()  # JSON schema (flat, 1-level deep or empty)
+
+# Custom action provided that does not require an initialization value
+popular_transactions = get_popular_transactions()
+
+# Custom action provided requiring an initialization value
+user_transactions = user_transactions(user_id=initialization_values['user_id']) 
+
+# Note: all actions return responses as strings
+return {
+    "popular_transactions": popular_transactions,
+    "user_transactions": user_transactions
+}
+```
+
+## Other values
+
+You may write local code in the initialization code that is unrelated to the initialization input schema. Anything that can be generated in the initialization code can be used and saved to the global variables dictionary. This can include variables like the current date.
+
+<Note>
+  **External packages are not supported at this time.**
+</Note>
+
+## Return format
+
+Initialization code is received (e.g. phone number) or generated (e.g. current date) before the conversation begins. Provide a partial or full dictionary to update global variables before the agent speaks.
+
+```python
+{
+  "current_date": "04/25/2024", # Generate the current date in the hosted code
+  "phone_number": initialization_values.get("from_number") # Always provided and accessible on voice calls
+  "weather": "Sunny" # Can be returned via an API call
+}
+```

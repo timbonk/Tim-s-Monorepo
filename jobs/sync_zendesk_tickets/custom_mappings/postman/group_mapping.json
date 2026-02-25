@@ -1,0 +1,150 @@
+[
+    {
+      "group_name": "API Network Content Support",
+      "group_id": 15476133357463
+    },
+    {
+      "group_name": "Application Security",
+      "group_id": 12712265134615
+    },
+    {
+      "group_name": "BizOps",
+      "group_id": 12105185667735
+    },
+    {
+      "group_name": "Bot",
+      "group_id": 1500005469541
+    },
+    {
+      "group_name": "Cancellation Requests",
+      "group_id": 15495525297943
+    },
+    {
+      "group_name": "Customer Ops Support",
+      "group_id": 360008416114
+    },
+    {
+      "group_name": "Customer Success",
+      "group_id": 360002259273
+    },
+    {
+      "group_name": "Data Engineering",
+      "group_id": 360015096033
+    },
+    {
+      "group_name": "Deal Ops",
+      "group_id": 17345681182231
+    },
+    {
+      "group_name": "Default GroupDefault group",
+      "group_id": 1500006134002
+    },
+    {
+      "group_name": "Developer Relations",
+      "group_id": 1500002014481
+    },
+    {
+      "group_name": "Engineering",
+      "group_id": 360012618813
+    },
+    {
+      "group_name": "Founders",
+      "group_id": 22925991
+    },
+    {
+      "group_name": "Help Center",
+      "group_id": 1500006413941
+    },
+    {
+      "group_name": "IT Operations",
+      "group_id": 1500006413941
+    },
+    {
+      "group_name": "Labs and Support",
+      "group_id": 15129388350487
+    },
+    {
+      "group_name": "Legal and Compliance",
+      "group_id": 360016546953
+    },
+    {
+      "group_name": "Marketing",
+      "group_id": 360009578233
+    },
+    {
+      "group_name": "New Ticket Email Notification",
+      "group_id": 8881522768791
+    },
+    {
+      "group_name": "Order Processing",
+      "group_id": 16463288117911
+    },
+    {
+      "group_name": "Postbot Devs",
+      "group_id": 21906880272151
+    },
+    {
+      "group_name": "Postman ARPrivate group",
+      "group_id": 26989641339031
+    },
+    {
+      "group_name": "Postman Academy",
+      "group_id": 8871495521175
+    },
+    {
+      "group_name": "Postman Store",
+      "group_id": 1500004103481
+    },
+    {
+      "group_name": "Product Managers",
+      "group_id": 360014329174
+    },
+    {
+      "group_name": "Product Support",
+      "group_id": 360001307553
+    },
+    {
+      "group_name": "Product Support Leads",
+      "group_id": 20495344981783
+    },
+    {
+      "group_name": "Renewals",
+      "group_id": 1500003349982
+    },
+    {
+      "group_name": "RevOps",
+      "group_id": 16746459391383
+    },
+    {
+      "group_name": "Sales",
+      "group_id": 360001762134
+    },
+    {
+      "group_name": "Security",
+      "group_id": 360013875553
+    },
+    {
+      "group_name": "Security Solutions",
+      "group_id": 360016967893
+    },
+    {
+      "group_name": "Solutions Engineering",
+      "group_id": 360009578253
+    },
+    {
+      "group_name": "Student Program",
+      "group_id": 360018143233
+    },
+    {
+      "group_name": "Technical Writing",
+      "group_id": 1500003004021
+    },
+    {
+      "group_name": "UX and Research",
+      "group_id": 1500002151781
+    },
+    {
+      "group_name": "Zendesk Testing",
+      "group_id": 8918552623639
+    }
+]

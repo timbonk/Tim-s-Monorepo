@@ -1,0 +1,63 @@
+services:
+  frontend:
+    image: frontend:e2e
+    build:
+      args:
+        FRONTEND_ENV_FILE: .env.compose.e2e
+    env_file:
+      - .env.compose
+      - .env.compose.e2e
+  propelauth-mock:
+    image: trillions-propelauth-mock
+    env_file:
+      - .env.compose
+      - .env.compose.e2e
+  analytics-service:
+    image: trillions-analytics-service
+    env_file:
+      - .env.compose
+      - .env.compose.e2e
+  giga-support:
+    image: trillions-giga-support
+    env_file:
+      - .env.compose
+      - .env.compose.e2e
+  agents-api:
+    image: trillions-agents-api
+    env_file:
+      - .env.compose
+      - .env.compose.e2e
+  agents-livekit-worker:
+    image: trillions-agents-livekit-worker
+    env_file:
+      - .env.compose
+      - .env.compose.e2e
+  jobs-api:
+    image: trillions-jobs-api
+    env_file:
+      - .env.compose
+      - .env.compose.e2e
+
+  playwright-e2e:
+    image: playwright-e2e
+    build:
+      context: .
+      dockerfile: docker/e2e/Dockerfile
+    working_dir: /e2e
+    volumes:
+      - ./artifacts:/e2e/artifacts
+    command: ["npx", "playwright", "test", "--config=/e2e/playwright.config.cjs"]
+    depends_on:
+      edge:
+        condition: service_started
+      frontend:
+        condition: service_healthy
+      giga-support:
+        condition: service_healthy
+      agents-api:
+        condition: service_healthy
+      propelauth-mock:
+        condition: service_healthy
+    networks:
+      - edge
+

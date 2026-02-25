@@ -1,0 +1,103 @@
+---
+title: "Initiate Session"
+description: "Start a new conversation session with your AI agent"
+---
+
+## Endpoint Details
+
+```
+POST https://agents.gigaml.com/v1/chat/rest/initiate-session
+
+Response codes:
+200 OK: Session initiated successfully or session already exists
+400 Bad Request: Neither agent_id nor agent_template_id provided
+401 Unauthorized: Invalid API key
+500 Internal Server Error: Server error
+```
+
+## Request Parameters
+
+| Parameter | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| ticket_id | string | Yes | A unique identifier for this conversation session |
+| agent_id | string | No* | The ID of the agent instance to use |
+| agent_template_id | string | No* | The ID of the agent template to use |
+| initialization_values | object | No | Key-value pairs your agent needs to start the conversation |
+| chat_history | message[] | No | Prior conversation messages for context |
+| send_welcome_message | boolean | No | If true, returns a context-aware welcome message |
+
+<Info>
+*Either `agent_id` or `agent_template_id` must be provided
+</Info>
+
+## Message Object
+
+| Parameter | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| role | string | Yes | Message role: `user` or `assistant` |
+| content | content[] | Yes | Array of content objects |
+| message_id | string | No | Optional unique message identifier |
+
+### Content Object
+
+| Parameter | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| type | string | Yes | Content type: `text` |
+| text | string | Yes | The message text content |
+
+## Response Payload
+
+| Parameter | Type | Description |
+| --------- | ---- | ----------- |
+| message | string | null | Welcome message if `send_welcome_message` is true, null if session already exists |
+
+## Example Request
+
+```json
+{
+  "ticket_id": "unique-conversation-id-123",
+  "agent_template_id": "your-agent-template-id",
+  "initialization_values": {
+    "locale": "en",
+    "user_uuid": "user-abc-123",
+    "customer_name": "John Doe"
+  },
+  "send_welcome_message": true,
+  "chat_history": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "Hello"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "How can I help you today?"
+        }
+      ]
+    }
+  ]
+}
+```
+
+## Example Response
+
+**New session with welcome message:**
+```json
+{
+  "message": "Hi there! How can I help you today?"
+}
+```
+
+**Session already exists:**
+```json
+{
+  "message": null
+}
+```

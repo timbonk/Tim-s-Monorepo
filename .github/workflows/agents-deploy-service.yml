@@ -1,0 +1,58 @@
+name: agents-deploy-service
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+      namespace:
+        required: true
+        type: string
+      deployment_name:
+        required: true
+        type: string
+      container_name:
+        required: true
+        type: string
+      image_uri:
+        required: true
+        type: string
+    secrets:
+      GCP_OIDC_WORKLOAD_IDENTITY_PROVIDER:
+        required: true
+      GCP_OIDC_SERVICE_ACCOUNT:
+        required: true
+
+jobs:
+  deploy:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    environment: ${{ inputs.environment }}
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      CLUSTER: ${{ inputs.environment == 'production' && vars.GKE_CLUSTER_PROD || vars.GKE_CLUSTER }}
+      LOCATION: ${{ vars.GKE_LOCATION }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Auth to GCP (OIDC)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_OIDC_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_OIDC_SERVICE_ACCOUNT }}
+          project_id: ${{ env.PROJECT_ID }}
+
+      - name: Get GKE credentials
+        uses: google-github-actions/get-gke-credentials@v2
+        with:
+          cluster_name: ${{ env.CLUSTER }}
+          location: ${{ env.LOCATION }}
+          project_id: ${{ env.PROJECT_ID }}
+
+      - name: Set image and rollout
+        run: |
+          kubectl -n ${{ inputs.namespace }} set image deploy/${{ inputs.deployment_name }} ${{ inputs.container_name }}=${{ inputs.image_uri }}
+          kubectl -n ${{ inputs.namespace }} rollout status deploy/${{ inputs.deployment_name }} --timeout=10m

@@ -1,0 +1,85 @@
+---
+description: "Data structure for Giga AI Agent event logging."
+title: "Events"
+---
+
+## Overview
+
+The event data model for the Giga AI Agent specifies how interactions between callers and the AI Agent are captured and logged. It covers conversation details, user inputs, AI Agent responses, and outcomes.
+
+## Purpose
+
+The main goals of this data model are to:
+
+- Log the complete flow of conversations
+- Help debug AI Agent interactions
+- Allow for performance monitoring and identify improvements
+- Enable analysis of user and AI Agent behavior patterns
+
+## Core Tracking Fields
+
+| **Field**                | **Definition**                                                                                            | **Use Case**                                           |
+| ------------------------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| event_id                 | Unique identifier for each event                                                                          | Tracking/debugging events and flows                    |
+| call_id                  | Unique identifier for tracking a user's session from start to finish                                      | Tracking/debugging events and flows                    |
+| external_conversation_id | External conversation ID (ex. Amazon connect Contact ID which is created prior to transferring to Giga) | Integration with AWS Connect                           |
+| timestamp                | Recorded date-time of event in ISO 8601 format (UTC), e.g., YYYY-MM-DDTHH:mm:ss.sssZ                      | Temporal analysis of interactions, human-readable logs |
+| event_order              | Sequential order of the event within the call, starting from 1                                            | Guarantees event sequence, aids debugging              |
+| event_type               | Type of event in the interaction flow (e.g., "assistant_speech", "user_speech", "transfer")               | Understanding interaction flow and abandonment points  |
+
+## System Fields
+
+| Field         | Definition                                                                            | Use Case                               |
+| ------------- | ------------------------------------------------------------------------------------- | -------------------------------------- |
+| agent_id      | Unique identifier for the AI agent managing the session                               | System tracking                        |
+| agent_version | Software or model version of the AI agent                                             | Version tracking                       |
+| parameters    | Any additional metadata tied to the unique event, beyond dedicated fields like reason | Flexible field for event-specific data |
+
+## Optional Fields
+
+These fields provide additional context depending on the event_type.
+
+| Field      | Definition                                                                                                                                                                                                                                                | Use Case                                                                               |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| message    | Text or tool calls associated with the event. Source (AI Agent or user) depends on event_type. Can include function calls and their arguments when the agent uses tools                                                                                   | Tracking spoken content, tool usage, and responses from both the AI Agent and the user |
+| reason     | The reason why the AI agent initiated a transfer or ended the conversation (e.g., "user requested transfer", "issue resolved", "escalation policy triggered"). Null if the user disconnected or if the event is not a transfer/end initiated by the agent | Understanding agent decision-making for transfers and call endings                     |
+| language   | ISO 639-1 two-letter language code (e.g., 'en' for English, 'es' for Spanish), ISO 639-2/639-3 three-letter code for less common languages, or 'multi' when multiple languages are detected or multilingual mode is enabled                               | Language-specific analysis and localization                                            |
+| dtmf_input | The DTMF digits/characters pressed by the user during the interaction                                                                                                                                                                                     | Tracking and analyzing user menu selections and numeric inputs                         |
+
+## Potential event_type Values
+
+The following are potential values for the event_type field. The specific set used may depend on the final implementation details.
+
+| event_type           | Definition                                                                                                                                        | Data Location                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| assistant_speech     | The AI Agent delivers a prompt or message                                                                                                         | Content in message                                                         |
+| user_speech          | The user provides a spoken response                                                                                                               | Content in message                                                         |
+| transfer             | The call is transferred or redirected to another flow, queue, or number                                                                           | Agent's motivation in reason                                               |
+| menu_option_chosen   | If DTMF or specific keyword menus are used, this indicates a choice                                                                               | Chosen option in parameters, DTMF value in dtmf_input field                |
+| escalation_triggered | The system triggers an escalation based on rules (e.g., too many retries)                                                                         | Agent's motivation in reason, specific rule/details might be in parameters |
+| call_started         | Marks the beginning of the call session within the Giga system                                                                                  | -                                                                          |
+| call_ended           | Marks the end of the call session. If ended by the agent, the motivation should be in reason. If ended by the user (hang-up), reason will be null | -                                                                          |
+| error_occurred       | A system error happened during processing                                                                                                         | Error details might be in parameters                                       |
+| tool_call            | The AI Agent makes a function/tool call to perform an action or retrieve information                                                              | Tool name, arguments, and call ID in message                               |
+| tool_response        | The response received from a tool call                                                                                                            | Response content in message, associated tool_call_id in parameters         |
+
+## Implementation Notes
+
+- **call_id**: call_id is used for tracking the session.
+- **external_conversation_id**: Present in external_conversation_id field from the source system.
+- **parameters**: Available through custom_fields. Can potentially consolidate multiple fields into a JSON string based on event_type to hold additional context-specific details not covered by dedicated fields (e.g., error messages, transfer destinations, tool call IDs). Use the reason field for agent motivation in transfer/end events.
+- **message**: Can store various content types including text, audio transcriptions, tool calls (with function name and arguments), and tool responses based on the OpenAIMessage model structure.
+- **tool calls**: When the event_type is "tool_call", the message field should contain the relevant function information including name, arguments, and call ID.
+
+## Data Flow Architecture
+
+The event-level data model captures granular interactions within each call session:
+
+1. Call initiation generates call_id and external_conversation_id.
+2. Each interaction or system step creates a new event record containing:
+   - A unique event_id
+   - The timestamp (in ISO 8601 UTC format)
+   - The event_order (sequential counter within the call)
+   - The appropriate event_type and related fields (e.g., message for speech, reason for agent-initiated transfers/ends, parameters for additional context)
+3. Events accumulate sequentially throughout the session, identified by the common call_id, creating a complete timeline of the interaction.
+4. The session concludes.

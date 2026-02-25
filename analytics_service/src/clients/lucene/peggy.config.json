@@ -1,0 +1,5 @@
+{
+  "ts-pegjs": {
+    "customHeader": "// Generated from lucene.grammar - do not edit directly\n// Regenerate with: yarn generate:lucene-parser\n"
+  }
+}

@@ -1,0 +1,99 @@
+name: agents-deploy-prod
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'agents/**'
+      - 'shared/**'
+      - '.github/workflows/agents-deploy-prod.yml'
+  workflow_dispatch:
+
+jobs:
+  update-es-prod:
+    uses: ./.github/workflows/agents-update-es.yml
+    with:
+      env: prod
+      dry_run: false
+    secrets: inherit
+
+  build:
+    needs: update-es-prod
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    defaults:
+      run:
+        working-directory: agents
+    environment: production
+    permissions:
+      id-token: write
+      contents: read
+      packages: write
+    env:
+      PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      REPO: ${{ vars.GAR_REPO }}
+      IMAGE_NAME: agents
+      GAR_HOST: us-east1-docker.pkg.dev
+    outputs:
+      image_uri: ${{ steps.build.outputs.image_uri }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Short SHA
+        id: v
+        run: echo "SHA=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+
+      - name: Auth to GCP (OIDC)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_OIDC_WORKLOAD_IDENTITY_PROVIDER_PROD }}
+          service_account: ${{ secrets.GCP_OIDC_SERVICE_ACCOUNT }}
+          project_id: ${{ env.PROJECT_ID }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+
+      - name: Configure docker to GAR
+        run: gcloud auth configure-docker $GAR_HOST --quiet
+
+      - name: Build & push image to GAR
+        id: build
+        working-directory: .
+        run: |
+          IMAGE_URI=$GAR_HOST/$PROJECT_ID/$REPO/$IMAGE_NAME:sha-${{ steps.v.outputs.SHA }}
+          docker build -t $IMAGE_URI -f agents/Dockerfile .
+          docker push $IMAGE_URI
+          echo "image_uri=$IMAGE_URI" >> $GITHUB_OUTPUT
+
+  deploy-voice:
+    needs: build
+    permissions:
+      id-token: write
+      contents: read
+    uses: ./.github/workflows/agents-deploy-service.yml
+    with:
+      environment: production
+      namespace: voice
+      deployment_name: livekit-worker
+      container_name: livekit-worker
+      image_uri: ${{ needs.build.outputs.image_uri }}
+    secrets:
+      GCP_OIDC_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_OIDC_WORKLOAD_IDENTITY_PROVIDER_PROD }}
+      GCP_OIDC_SERVICE_ACCOUNT: ${{ secrets.GCP_OIDC_SERVICE_ACCOUNT }}
+
+  deploy-agents:
+    needs: build
+    permissions:
+      id-token: write
+      contents: read
+    uses: ./.github/workflows/agents-deploy-service.yml
+    with:
+      environment: production
+      namespace: agents
+      deployment_name: fastapi
+      container_name: fastapi
+      image_uri: ${{ needs.build.outputs.image_uri }}
+    secrets:
+      GCP_OIDC_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_OIDC_WORKLOAD_IDENTITY_PROVIDER_PROD }}
+      GCP_OIDC_SERVICE_ACCOUNT: ${{ secrets.GCP_OIDC_SERVICE_ACCOUNT }}
+

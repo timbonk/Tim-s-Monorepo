@@ -1,0 +1,18 @@
+{
+  "name": "blocknote-bridge",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "cli": "tsx cli.ts"
+  },
+  "dependencies": {
+    "@blocknote/core": "^0.31.1",
+    "jsdom": "^26.0.0",
+    "tsx": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^21.0.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  }
+}

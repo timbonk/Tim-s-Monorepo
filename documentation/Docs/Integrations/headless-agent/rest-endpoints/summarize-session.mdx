@@ -1,0 +1,63 @@
+---
+title: "Summarize Session"
+description: "Get a summary of the conversation"
+---
+
+## Endpoint Details
+
+```
+GET https://agents.gigaml.com/v1/chat/rest/summarize/{ticket_id}
+
+Response codes:
+200 OK: Summary retrieved successfully
+401 Unauthorized: Invalid API key
+404 Not Found: Session not found or summary not available yet
+500 Internal Server Error: Server error
+```
+
+## Path Parameters
+
+| Parameter | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| ticket_id | string | Yes | The unique identifier for the conversation session |
+
+## Response Payload
+
+| Parameter | Type | Description |
+| --------- | ---- | ----------- |
+| summary | string | AI-generated summary of the conversation |
+
+<Info>
+The summary is generated asynchronously after the session is closed. It may take a few moments to become available.
+</Info>
+
+## Example Request
+
+```
+GET https://agents.gigaml.com/v1/chat/rest/summarize/unique-conversation-id-123
+```
+
+## Example Response
+
+**Summary available:**
+```json
+{
+  "summary": "The customer inquired about resetting their password. The agent provided step-by-step instructions for password reset via the Settings menu. The customer successfully completed the process and the conversation was resolved."
+}
+```
+
+## Error Responses
+
+**Session not found:**
+```json
+{
+  "detail": "Conversation not found in session analysis records."
+}
+```
+
+**Summary not yet available:**
+```json
+{
+  "detail": "Summary not available yet for this conversation."
+}
+```

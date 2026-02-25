@@ -1,0 +1,32 @@
+version: v2
+name: analytics-service
+services:
+  - name: web
+    run: node dist/http/analytics/start.js
+    type: web
+    instances: 2
+    cpuCores: 0.5
+    ramMegabytes: 512
+    terminationGracePeriodSeconds: 30
+    port: 4000
+    sleep: false
+    autoscaling:
+      enabled: true
+      minInstances: 2
+      maxInstances: 10
+      gpu: false
+      cpuThresholdPercent: 50
+      memoryThresholdPercent: 50
+      gpuThresholdPercent: 100
+      vramThresholdPercent: 100
+    healthCheck:
+      enabled: true
+      httpPath: /health
+      timeoutSeconds: 15
+      initialDelaySeconds: 30
+    domains:
+      - name: analytics-service.dev-aws-porter.giga.ai
+build:
+  context: ./analytics_service
+  method: docker
+  dockerfile: analytics_service/Dockerfile

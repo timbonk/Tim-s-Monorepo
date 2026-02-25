@@ -1,0 +1,7 @@
+---
+description: Frontend app/ folder architecture — entities, shared logic, folder ownership
+globs: workflows/frontend/app/**
+alwaysApply: false
+---
+
+@workflows/frontend/app/AGENTS.md

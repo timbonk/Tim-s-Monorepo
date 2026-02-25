@@ -1,0 +1,197 @@
+openapi: 3.0.0
+info:
+  title: Giga Initialize Calls API
+  description: Send initialization values to Giga before transferring the call. Provide your Voice Agent with initialization values before it receives a call using the call initialization API.
+  version: 1.0.0
+  contact:
+    name: Giga Support
+    url: https://gigaml.com
+
+servers:
+  - url: https://agents.gigaml.com
+    description: Production server
+
+security:
+  - bearerAuth: []
+
+paths:
+  /voice/initialize:
+    post:
+      tags:
+        - Call Initialization
+      summary: Initialize calls
+      description: |
+        Send initialization values to Giga before transferring the call.
+
+        Call this endpoint before you expect to transfer a call from a specific number to Giga. When a call comes in from that number to Giga's systems, the agent will be initialized with the provided values.
+        
+        **Two methods available:**
+        1. **Standard method**: Include `from_number` - values expire after 1 hour
+        2. **Rolling phone number method**: Omit `from_number` - receive temporary number, values expire after 5 minutes
+      operationId: initializeCalls
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InitializeRequest'
+            examples:
+              standard_method:
+                summary: Standard initialization with phone number
+                description: Use this when you know the customer's phone number
+                value:
+                  from_number: "+15551234567"
+                  initialization_values:
+                    customer_name: "John Doe"
+                    account_id: "ACC12345"
+                    reason_for_call: "Billing inquiry"
+                    previous_interactions:
+                      - date: "2023-06-15"
+                        topic: "Account setup"
+              rolling_phone_method:
+                summary: Rolling phone number method
+                description: Use this when you prefer not to send the customer's phone number
+                value:
+                  initialization_values:
+                    customer_name: "Jane Smith"
+                    account_id: "ACC67890"
+                    reason_for_call: "Technical support"
+                    priority_level: "high"
+      responses:
+        '200':
+          description: Call initialization successful
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/StandardResponse'
+                  - $ref: '#/components/schemas/RollingPhoneResponse'
+              examples:
+                standard_success:
+                  summary: Standard method success (with from_number)
+                  description: Response when from_number is provided in request
+                  value:
+                    status: "success"
+                    message: "Call initialized successfully"
+                rolling_phone_success:
+                  summary: Rolling phone method success (no from_number)
+                  description: Response when from_number is omitted - provides temporary number
+                  value:
+                    gigaml_number: "+162828xxxxx"
+        '400':
+          description: Bad request - Invalid payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "Invalid request payload"
+                details: "initialization_values is required"
+        '401':
+          description: Unauthorized - Invalid or missing API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "Invalid or missing authorization token"
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "An unexpected error occurred"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: |
+        Include your API key in the Authorization header as "Bearer your_auth_token"
+        
+        Example: `Authorization: Bearer your_auth_token`
+
+  schemas:
+    InitializeRequest:
+      type: object
+      required:
+        - initialization_values
+      properties:
+        from_number:
+          type: string
+          description: |
+            Phone number that will be calling (optional).
+            
+            - **Include this field**: Standard method - values expire after 1 hour, matched by phone number + organization ID
+            - **Omit this field**: Rolling phone number method - receive temporary gigaml_number, values expire after 5 minutes
+          pattern: '^\+\d{10,15}$'
+          example: "+15551234567"
+        initialization_values:
+          type: object
+          description: |
+            Key-value pairs of initialization data for the voice agent.
+            
+            Can include any custom fields relevant to your use case such as:
+            - Customer information (name, account ID)
+            - Call context (reason, priority)
+            - Previous interaction history
+            - Custom business data
+          additionalProperties: true
+          minProperties: 1
+          example:
+            customer_name: "John Doe"
+            account_id: "ACC12345"
+            reason_for_call: "Billing inquiry"
+            previous_interactions:
+              - date: "2023-06-15"
+                topic: "Account setup"
+
+    StandardResponse:
+      type: object
+      description: Response when from_number is provided in the request
+      properties:
+        status:
+          type: string
+          enum: ["success"]
+          example: "success"
+        message:
+          type: string
+          example: "Call initialized successfully"
+
+    RollingPhoneResponse:
+      type: object
+      description: |
+        Response when using rolling phone number method (from_number omitted).
+        
+        **Important notes:**
+        - The gigaml_number and associated initialization values expire after 5 minutes
+        - You must transfer your call to the provided gigaml_number
+        - Initialization values do not persist between calls with this method
+      required:
+        - gigaml_number
+      properties:
+        gigaml_number:
+          type: string
+          description: |
+            Temporary phone number to transfer the call to. 
+            
+            **Expires after 5 minutes** - transfer your call to this number within the time limit.
+          pattern: '^\+\d{10,15}$'
+          example: "+162828xxxxx"
+
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: "Invalid or missing authorization token"
+        details:
+          type: string
+          description: Additional error details
+          example: "initialization_values is required"

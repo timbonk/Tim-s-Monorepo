@@ -1,0 +1,60 @@
+name: voice e2e tests
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Run nightly at 2am UTC
+    - cron: '0 2 * * *'
+  pull_request:
+    types: [labeled, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voice-e2e-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  voice-e2e:
+    if: >
+      github.event_name != 'pull_request' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'run-voice-tests') ||
+      (github.event.action == 'synchronize' && contains(github.event.pull_request.labels.*.name, 'run-voice-tests'))
+    name: voice e2e tests (pytest)
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: agents
+    env:
+      ENV: local
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION || 'us-east-1' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: agents/requirements.txt
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+
+      - name: Run voice e2e tests
+        run: |
+          pytest tests/voice/test_voice_agent.py \
+            -p pytest_asyncio \
+            -v

@@ -1,0 +1,108 @@
+---
+title: "Inbound Scenario Guide"
+---
+
+Inbound scenarios are flexible conversation frameworks that help agents handle incoming customer calls effectively. Unlike outbound scripts, these provide guidance for responding to various customer intents while maintaining natural conversation flow rather than strict steps.
+
+## Writing Inbound Scenarios
+
+### Scenario Naming
+
+- **Intent-based**: "How do I reset my password?" or "I forgot my password"
+- **Problem-focused**: Clear description of the customer's issue or need
+
+### Response Flow Structure
+
+- **Acknowledge** → Show you understand their concern
+- **Provide** → Offer solutions, information, or next steps
+- **Confirm** → Ensure the issue is resolved or properly escalated
+
+## Essential Principles
+
+**Stay flexible** - Follow customer's pace and needs, not rigid scripts
+
+**Confirm understanding** - "Does this make sense?"
+
+**Offer alternatives** - Always have a Plan B if first solution doesn't work
+
+## Common Patterns
+
+```markdown
+1. Acknowledge the issue
+3. Provide appropriate solution steps
+4. Confirm resolution or offer additional assistance
+```
+
+## Best Practices
+
+Before using your inbound scenarios, ensure:
+
+- Each scenario has a customer intent
+- Solutions are explained in simple, actionable steps
+- Every scenario includes confirmation or have an escalation path
+
+## Filled in Example
+
+```markdown
+# Account Access and Login Support
+
+## Scenario 1: Password Reset Issues
+**When customer's intent is:** "I can't reset my password" or "I don't remember my password"
+
+**Response:**
+* Verify the email address on their account matches what they're using
+* If the email is correct, resend a new password reset link
+* Have them check their spam/junk folder for the reset email
+* Guide them through clicking the link and creating a new password
+* The new password must be at least 8 characters with one uppercase letter, one number, and one special character
+* Once they've created the new password, have them try logging in immediately to confirm it works
+* Confirm issue resolution, if not, transfer_call
+
+## Scenario 2: Account Locked Due to Security
+**When customer's intent is:** "My account is locked" or "I got a security alert"
+
+**Response:**
+* Explain that accounts are typically locked after multiple failed login attempts or suspicious activity
+* Once identity is confirmed, unlock the account in the system
+* Guide them through logging in with their current password
+* Recommend they update their password if they suspect it may have been compromised
+* Enable additional security features like two-factor authentication to prevent future lockouts
+
+## Scenario 3: Two-Factor Authentication Not Working
+**When customer calls about:** "I'm not getting my verification code" or "My authenticator app isn't working"
+
+**Response:**
+* Acknowledge the verification issue and ask which method they're using (SMS, email, or authenticator app)
+* If using SMS, verify the phone number on their account is correct and ask them to wait 2-3 minutes for delivery
+* If using an authenticator app, guide them to refresh the app and ensure their device's time is set correctly
+* Provide them with one of their backup codes if they have them saved
+* Temporarily disable two-factor authentication so they can access their account
+* Once they're logged in, help them set up two-factor authentication again and generate new backup codes
+* Strongly recommend they save the backup codes in a secure location for future use
+```
+
+## Template Structure
+
+```markdown
+# [Call Flow Name]
+
+## Scenario 1: [Issue Type]
+**When customer's intent is:** "[Trigger phrases]"
+**Response:**
+* Guide through troubleshooting steps (This can be several steps)
+* Ask if their issue has been resolved/transfer if needed
+
+## Scenario 2: [Issue Type]
+**When customer's intent is:** "[Trigger phrases]"
+**Response:**
+* Guide through troubleshooting steps (This can be several steps)
+* Ask if their issue has been resolved/transfer if needed
+
+## Scenario 3: [Issue Type]
+**When customer's intent is:** "[Trigger phrases]"
+**Response:**
+* Guide through troubleshooting steps (This can be several steps)
+* Ask if their issue has been resolved/transfer if needed
+```
+
+Use these templates as starting points and adapt them to your specific customer service needs and company processes.

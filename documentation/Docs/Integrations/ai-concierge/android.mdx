@@ -1,0 +1,106 @@
+---
+title: "Android"
+description: "Integrate the AI Concierge SDK in your Android app"
+---
+
+<Warning>
+  Contact your Giga account manager to have this feature enabled for you and get integration help.
+</Warning>
+
+This page covers Android-specific setup for the AI Concierge SDK. Use this if you are building a native Android app.
+
+## Prerequisites
+
+- Android API 21 or higher
+- AndroidX libraries
+- Kotlin 1.6 or higher (for Kotlin projects)
+- Session token endpoint in your backend (see Session Tokens page)
+
+## Install the SDK
+
+Your account manager will provide access to the Android SDK distribution. Add it to your project using Gradle and the Giga Maven repository.
+
+## Initialize the Client
+
+Initialize the Giga AI Concierge client as early as possible in your app lifecycle. Your implementation should:
+
+- Provide a session token when requested
+- Refresh session tokens when they expire
+- Expose client-side tools if your agent uses them
+
+Example (API names may differ based on the SDK you receive):
+
+```kotlin
+import com.giga.concierge.GigaConciergeClient
+
+val client = GigaConciergeClient(
+  agentId = "<AGENT_ID>",
+  sessionTokenProvider = { /* call your backend */ },
+  sessionRefreshProvider = { /* call your backend */ }
+)
+
+client.connect()
+```
+
+## Register Client-Side Tools
+
+If your agent uses client-side tools (for example, Voice Navigation), register those handlers in your app. The AI Concierge SDK includes prebuilt Voice Navigation tool handlers you can register directly.
+
+```kotlin
+import com.giga.concierge.VoiceNavigationTools
+
+client.registerTool("navigation.tap") { args ->
+  VoiceNavigationTools.tap(args)
+}
+```
+
+## Voice Navigation (Default Tools)
+
+Voice Navigation is a default set of client-side tools that let your agent tap, scroll, type, and take screenshots inside your Android app. These tools are part of the AI Concierge SDK, not a separate SDK.
+
+### Route Tool Calls
+
+```kotlin
+import com.giga.concierge.VoiceNavigationTools
+
+client.registerTool("navigation.tap") { args ->
+  VoiceNavigationTools.tap(args)
+}
+```
+
+### Supported Actions
+
+| Action | Notes |
+|--------|-------|
+| Tap at coordinate | Uses view hit testing and accessibility actions |
+| Scroll by pixels | Uses ScrollView and RecyclerView scrolling |
+| Type text | Uses focused input and InputConnection |
+| Screenshot | Uses accessibility screenshot capture |
+
+### Coverage and Caveats
+
+- Works automatically with standard Android views and Jetpack Compose
+- Views without content descriptions are not discoverable
+- WebView content requires a JavaScript bridge
+- System dialogs are limited due to a different window context
+- The app must be in the foreground to receive tool calls
+
+## Build Your UI
+
+Use the client to build any voice or chat UI you want. Subscribe to messages, connection status, and streaming events based on your product design.
+
+```kotlin
+client.onMessage { message ->
+  // Render message in your UI
+}
+
+client.onConnectionStatus { status ->
+  // Update UI state
+}
+```
+
+---
+
+## Next Step
+
+See the session token guide: [Session Tokens](/Docs/Integrations/ai-concierge/session-tokens)

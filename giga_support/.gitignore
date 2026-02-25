@@ -1,0 +1,7 @@
+# giga_support/ specific patterns only
+# (venv, .venv, .env, __pycache__, .DS_Store, .vscode, .cursor already in root)
+
+# Additional environment patterns
+.env*
+.infisical.json
+*.json

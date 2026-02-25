@@ -1,0 +1,10 @@
+# Shared utilities (editable install)
+-e ../../shared
+
+browserbase==1.4.0
+stagehand==0.5.5
+supabase==2.24.0
+opentelemetry-exporter-otlp==1.38.0
+opentelemetry-instrumentation==0.59b0
+opentelemetry-instrumentation-elasticsearch==0.59b0
+elasticsearch==9.2.0

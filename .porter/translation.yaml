@@ -1,0 +1,24 @@
+version: v2
+name: translation
+services:
+  - name: web
+    run: venv/bin/uvicorn translation.main:app --host 0.0.0.0 --port 8080
+    type: web
+    instances: 1
+    cpuCores: 2
+    ramMegabytes: 4992
+    terminationGracePeriodSeconds: 30
+    port: 8080
+    domains:
+      - name: web-12639-d40df825-ndvh139n.onporter.run
+    sleep: false
+    serviceMeshEnabled: false
+build:
+  context: .
+  method: docker
+  dockerfile: agents/Dockerfile
+env:
+  - key: TRANSLATION_WS_BASE_URL
+    value: wss://web-12639-d40df825-ndvh139n.onporter.run/translation
+envGroups:
+  - dev

@@ -1,0 +1,76 @@
+# Docs for the Azure Web Apps Deploy action: https://github.com/Azure/webapps-deploy
+# More GitHub Actions for Azure: https://github.com/Azure/actions
+# More info on Python, GitHub Actions, and Azure App Service: https://aka.ms/python-webapps-actions
+
+name: gs-deploy-prod
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'giga_support/**'
+      - 'shared/**'
+      - '.github/workflows/gs-deploy-prod.yml'
+  workflow_dispatch:
+
+jobs:
+  package:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    defaults:
+      run:
+        working-directory: giga_support
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy shared package into giga_support
+        working-directory: .
+        run: cp -r shared giga_support/shared
+
+      - name: Update requirements.txt for deployment
+        run: |
+          # Replace editable install with local path (shared is now inside giga_support/)
+          sed -i 's|^-e \.\./shared|./shared|' requirements.txt
+
+      - name: Zip artifact for deployment
+        run: zip release.zip ./* -r
+
+      - name: Upload artifact for deployment jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-app
+          path: giga_support/release.zip
+
+  deploy:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    needs: package
+    permissions:
+      id-token: write #This is required for requesting the JWT
+      contents: read #This is required for actions/checkout
+
+    steps:
+      - name: Download artifact from build job
+        uses: actions/download-artifact@v4
+        with:
+          name: python-app
+
+      - name: Unzip artifact for deployment
+        run: unzip release.zip
+
+      
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_D5E9E735C4D4466C97B59D08985AFE16 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_E8937053E5A84133B287CCAA972C05F4 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_02D3448B2B67413493593579A7C11752 }}
+
+      - name: 'Deploy to Azure Web App'
+        uses: azure/webapps-deploy@v3
+        id: deploy-to-webapp
+        with:
+          app-name: 'support-gigaml'
+          slot-name: 'Production'

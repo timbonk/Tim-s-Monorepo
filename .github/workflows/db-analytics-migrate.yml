@@ -1,0 +1,40 @@
+name: db-analytics-migrate
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+    paths:
+      - 'db/analytics/**'
+      - '.github/workflows/db-analytics-migrate.yml'
+  workflow_dispatch:
+
+jobs:
+  migrate:
+    name: Run Migrations
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    defaults:
+      run:
+        working-directory: db/analytics
+    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install dbmate
+        run: |
+          curl -fsSL https://github.com/amacneil/dbmate/releases/latest/download/dbmate-linux-amd64 -o dbmate
+          chmod +x dbmate
+          sudo mv dbmate /usr/local/bin/
+
+      - name: Check migration status
+        env:
+          DATABASE_URL: ${{ secrets.ANALYTICS_DATABASE_URL }}
+        run: make status
+
+      - name: Run migrations
+        env:
+          DATABASE_URL: ${{ secrets.ANALYTICS_DATABASE_URL }}
+        run: make up

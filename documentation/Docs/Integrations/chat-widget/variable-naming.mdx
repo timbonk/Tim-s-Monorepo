@@ -1,0 +1,18 @@
+---
+description: "Description of your new file."
+title: "Variable Naming"
+---
+
+<Note>
+  The chat widget configuration **must** be assigned to a global variable named exactly **CHAT_WIDGET_CONFIG**. This is a strict requirement for the widget to function properly.
+</Note>
+
+```javascript
+// CORRECT - This will work
+window.CHAT_WIDGET_CONFIG = { /* configuration */ };
+
+// INCORRECT - These will NOT work
+window.chatWidgetConfig = { /* configuration */ };
+window.CHAT_CONFIG = { /* configuration */ };
+const config = { /* configuration */ };
+```

@@ -1,0 +1,233 @@
+---
+description: "Allows executing custom Python code after every conversation ends."
+title: "Post Conversation Code"
+mode: "wide"
+sidebarTitle: "Post Conversation Code"
+---
+
+## How it Works
+
+- Conversation ends
+- The platform processes the conversation and generates analysis
+- Custom post-conversation code runs with access to all conversation data
+- Any output or side effects from your code are executed
+
+## Available Variables
+
+When your post-conversation code executes, you'll have access to these following pre-populated variables:
+
+<AccordionGroup>
+  <Accordion title="resolution_result" description="Analyzes how the conversation concluded and provides detailed reasoning for the assessment">
+    #### Object Properties
+
+    | Property               | Type        | Description                                                                                 |
+    | :--------------------- | :---------- | :------------------------------------------------------------------------------------------ |
+    | `resolution_reasoning` | `list[str]` | Contains detailed steps outlining the reasoning process for assessing the resolution status |
+    | `resolution_status`    | `str`       | Final status of the conversation                                                            |
+
+    #### Resolution Status Values
+
+    | Status             | Description                                                                             |
+    | :----------------- | :-------------------------------------------------------------------------------------- |
+    | `"resolved"`       | The customer's issue or request was successfully handled                                |
+    | `"unresolved"`     | The customer's issue or request remains unresolved                                      |
+    | `"not_applicable"` | This status is used when the conversation type does not require a resolution assessment |
+    | `"transferred"`    | The conversation was forwarded to another department or agent for further handling      |
+  </Accordion>
+  <Accordion title="analysis" description="Performs sentiment analysis and generates a summary of the conversation.">
+    #### Object Properties
+
+    | Property              | Type        | Description                                                                          |
+    | :-------------------- | :---------- | :----------------------------------------------------------------------------------- |
+    | `sentiment_reasoning` | `list[str]` | Detailing the steps in the reasoning process for assessing sentiment                 |
+    | `summary`             | `str`       | A concise 1-2 sentence summary of the conversation capturing key points and outcomes |
+    | `sentiment`           | `str`       | Indicating the overall user sentiment                                                |
+
+    #### Sentiment Values
+
+    | Sentiment    | Description                                              |
+    | :----------- | :------------------------------------------------------- |
+    | `"positive"` | The user expressed satisfaction or positive emotions     |
+    | `"negative"` | The user expressed frustration or dissatisfaction        |
+    | `"neutral"`  | The user maintained a neutral tone                       |
+    | `"mixed"`    | The user expressed both positive and negative sentiments |
+  </Accordion>
+  <Accordion title="tags" description="Contains a list of categorizations that help organize and analyze conversations for reporting and routing purposes.">
+    #### Object Structure
+
+    | Property      | Type         | Description                                                               |
+    | :------------ | :----------- | :------------------------------------------------------------------------ |
+    | `name`        | `str`        | The name or label of the tag used to classify the conversation            |
+    | `description` | `str | None` | An optional field providing additional context or explanation for the tag |
+  </Accordion>
+  <Accordion title="custom_fields" description="Extracts and stores custom field values from conversations based on your organization's specific data collection needs.">
+    #### Object Structure
+
+    | Property      | Type           | Description                                                           |
+    | :------------ | :------------- | :-------------------------------------------------------------------- |
+    | `string_val`  | `str | None`   | Contains string values for text or selector type custom fields        |
+    | `number_val`  | `float | None` | Holds numeric values for number type custom fields                    |
+    | `boolean_val` | `bool | None`  | Indicates a boolean (True/False) value for boolean type custom fields |
+  </Accordion>
+  <Accordion title="call_data" description="Contains comprehensive information about the call session, including metadata, messages, performance metrics, and analysis results.">
+    ## Main Object Properties
+
+    | Property                   | Type           | Description                                    |
+    | :------------------------- | :------------- | :--------------------------------------------- |
+    | `call_id`                  | `str`          | Unique identifier for the call                 |
+    | `created_at`               | `int`          | Unix timestamp when the call was created       |
+    | `from_number`              | `str`          | Phone number that initiated the call           |
+    | `to_number`                | `str`          | Phone number that received the call            |
+    | `call_medium`              | `str`          | Medium through which the conversation occurred |
+    | `status`                   | `str`          | Final status of the call                       |
+    | `agent_id`                 | `str`          | Unique identifier for the AI agent             |
+    | `agent_template_id`        | `str`          | Identifier of the agent template               |
+    | `agent_version`            | `float`        | Version of the agent used                      |
+    | `messages`                 | `list[object]` | Array of message objects in the conversation   |
+    | `experiment_id`            | `str | None`   | ID for experimental features (if applicable)   |
+    | `is_outbound`              | `bool | None`  | Whether the call was outbound                  |
+    | `external_conversation_id` | `str | None`   | Third-party integration ID (if applicable)     |
+    | `duration_seconds`         | `int`          | Total duration of the call in seconds          |
+    | `finished_at`              | `int`          | Unix timestamp when the call ended             |
+    | `transfer_to`              | `str | None`   | Phone number or destination for transfers      |
+    | `api_metrics`              | `list[object]` | Performance metrics for API/tool calls         |
+    | `session_analysis`         | `object`       | Analysis results for the session               |
+    | `repeat_session`           | `bool`         | Whether this is a repeat session               |
+
+    ## Call Medium Values
+
+    | Medium    | Description                  |
+    | :-------- | :--------------------------- |
+    | `"chat"`  | Text-based chat conversation |
+    | `"call"`  | Voice phone call             |
+    | `"email"` | Email conversation           |
+
+    ## Call Status Values
+
+    | Status          | Description                                   |
+    | :-------------- | :-------------------------------------------- |
+    | `"started"`     | Call has begun                                |
+    | `"user_ended"`  | User terminated the call                      |
+    | `"agent_ended"` | Agent terminated the call                     |
+    | `"failed"`      | Call failed to complete                       |
+    | `"transferred"` | Call was transferred to another destination   |
+    | `"unreachable"` | Outbound call could not reach the destination |
+    | `"voicemail"`   | Outbound call reached voicemail               |
+
+    ## messages Array Structure
+
+    ### Messages Object Properties
+
+    | Property       | Type                        | Description                                         |
+    | :------------- | :-------------------------- | :-------------------------------------------------- |
+    | `role`         | `str`                       | Role of the message sender (user/assistant)         |
+    | `content`      | `str | list[object] | None` | Message content (text or mixed media)               |
+    | `tool_call_id` | `str | None`                | Tool call ID if the message is a tool call response |
+    | `tool_calls`   | `list[object] | None`       | Tool calls if the message contains tool invocations |
+    | `timestamp`    | `int | None`                | Message timestamp in epoch milliseconds             |
+
+    ### Content Types (for mixed content)
+
+    | Content Type | Properties                                   | Description            |
+    | :----------- | :------------------------------------------- | :--------------------- |
+    | `TextInput`  | `type`: `"text"`, `text`: `str`              | Plain text content     |
+    | `ImageInput` | `type`: `"image_url"`, `image_url`: `object` | Image content with URL |
+
+    ## api_metrics Array Structure
+
+    ### API Metrics Object Properties
+
+    | Property      | Type    | Description                                             |
+    | :------------ | :------ | :------------------------------------------------------ |
+    | `tool_name`   | `str`   | The name of the tool that was called                    |
+    | `duration_ms` | `float` | The duration of the tool call in milliseconds           |
+    | `args`        | `str`   | Stringified arguments for hashing/debugging             |
+    | `output`      | `str`   | Stringified output/hash to link back to message content |
+    | `success`     | `bool`  | Whether the tool call was successful                    |
+
+    ### session_analysis Object Structure
+
+    | Property              | Type           | Description                                     |
+    | :-------------------- | :------------- | :---------------------------------------------- |
+    | `summary`             | `str`          | Concise summary of the conversation             |
+    | `sentiment`           | `str`          | Overall user sentiment                          |
+    | `sentiment_reasoning` | `list[str]`    | Detailed reasoning for sentiment assessment     |
+    | `custom_fields`       | `list[object]` | Custom field values extracted from conversation |
+    | `tags`                | `list[str]`    | Tags categorizing the conversation              |
+  </Accordion>
+  <Accordion title="event list" description="Provides a complete chronological log of all events that occurred during a conversation session.">
+    #### Event Type Values
+
+    | Event Type          | Description                                  |
+    | :------------------ | :------------------------------------------- |
+    | `assistant_message` | Messages generated by the AI agent           |
+    | `user_message`      | Messages sent by the user                    |
+    | `tool_call`         | API call/tool invocation by the agent        |
+    | `session_started`   | Marks the beginning of the session           |
+    | `session_ended`     | Marks the end of the session                 |
+    | `error_occurred`    | Denotes any errors during the session        |
+    | `transfer`          | Events related to transferring conversations |
+
+    #### Shared Event Object Properties
+
+    | Property                   | Type         | Description                                |
+    | :------------------------- | :----------- | :----------------------------------------- |
+    | `event_id`                 | `str`        | Unique identifier for the event            |
+    | `session_id`               | `str`        | Links the event to its session             |
+    | `external_conversation_id` | `str | None` | Third-party integration ID (if applicable) |
+    | `timestamp`                | `int`        | Unix time of the event occurrence          |
+    | `event_order`              | `int`        | Sequence of the event in session           |
+    | `event_type`               | `str`        | The type of event                          |
+
+    #### Additional Properties by Event Type
+
+    | Event Type               | Additional Properties | Type         | Description                                       |
+    | :----------------------- | :-------------------- | :----------- | :------------------------------------------------ |
+    | Assistant Message Events | `message`             | `object`     | Message sent by the assistant                     |
+    | User Message Events      | `message`             | `object`     | Message sent by the user                          |
+    | Tool Call Events         | `message`             | `object`     | Details of the tool/API call made                 |
+    | Tool Response Events     | `message`             | `object`     | Details of the tool/API response                  |
+    | Error Events             | `text`                | `str`        | Description of the error that occurred            |
+    | Transfer Events          | `reason`              | `str`        | Motivation for transfer                           |
+    | Transfer Events          | `transfer_from`       | `str | None` | Source of the transfer (agent/department)         |
+    | Transfer Events          | `transfer_to`         | `str | None` | Destination of the transfer (agent/department)    |
+    | Transfer Events          | `dtmf_digits`         | `str | None` | DTMF digits entered during transfer (phone calls) |
+  </Accordion>
+</AccordionGroup>
+
+## Example
+
+```python
+# External API configuration
+API_KEY = 'your_api_key_here'
+API_ENDPOINT = 'https://your-api.com/endpoint'
+
+# Log conversation outcomes
+print(f"Resolution: {resolution_result['resolution_status']}")
+print(f"Sentiment: {analysis['sentiment']}")
+
+# Process tags
+applied_tags = [tag['name'] for tag in tags]
+print(f"Tags applied: {applied_tags}")
+
+# Create ticket for unresolved conversations
+if resolution_result['resolution_status'] == "unresolved":
+    ticket_data = {
+        "title": "Follow-up Required",
+        "description": analysis['summary'],
+        "priority": "high" if analysis['sentiment'] == "negative" else "medium",
+        "tags": applied_tags
+    }
+    
+    headers = {"Content-Type": "application/json"}
+    
+    async with httpx.AsyncClient() as client:
+        response = await client.post(
+            API_ENDPOINT, 
+            auth=(API_KEY, ""), 
+            headers=headers, 
+            data=json.dumps(ticket_data)
+        )
+        response_data = response.json()
+        print(f"Ticket created: {response_data}")
+```

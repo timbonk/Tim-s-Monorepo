@@ -1,0 +1,99 @@
+---
+title: "Agent Canvas"
+description: "Easily create a personalizable agents"
+mode: "wide"
+sidebarTitle: "Agent Canvas"
+---
+
+<Steps>
+  <Step title="Log in to the Giga Console" icon="window" iconType="solid" titleSize="p">
+    Click [here](https://console.giga.ai/) to login to our platform. 
+  </Step>
+  <Step title='Navigate to "My Agents" on the left sidebar' icon="arrow-pointer" iconType="solid">
+    
+  </Step>
+  <Step title='Click the "New Agent" button on the top right' icon="plus" iconType="solid" stepNumber={3}>
+    
+  </Step>
+  <Step title="Enter a name and description for your agent" icon="sparkles" iconType="solid">
+    
+  </Step>
+  <Step title="Select your type of agent" icon="check" iconType="solid">
+    Choose between "Agent" or "Chat"
+  </Step>
+  <Step title="Create your agent" icon="badge-check" iconType="solid" stepNumber={6}>
+    
+  </Step>
+</Steps>
+
+![Myagents Gi](/Docs/doc-gifs/Myagents.gif)
+
+## Versioning
+
+Agents can exist in one of three states:
+
+- **Draft Mode** - The working version you're actively building
+- **Live Mode** - The published version available to external users
+- **Historical Version** - Previous published versions that have been archived
+
+![Versions Gi](/Docs/doc-gifs/Versions.gif)
+
+### **Building Process**
+
+<CardGroup cols={2}>
+  <Card title="Draft Mode" icon="firstdraft" iconType="solid" color="#ffffff">
+    <Info>
+      - New agents begin in draft mode, allowing unlimited editing and saving. Draft changes remain hidden from external users while being testable within the console.
+
+        <Tip>
+          Think of this as your "agent building mode"
+        </Tip>
+    </Info>
+  </Card>
+  <Card title="Live Mode" icon="upload" iconType="solid" color="#ffffff">
+    <Info>
+      \
+      When ready for production, click "Go live" to publish your agent publicly. Publishing replaces any previous live version (which becomes archived) and creates a new draft matching the published agent.
+    </Info>
+  </Card>
+</CardGroup>
+
+### **Managing Versions**
+
+<Tabs>
+  <Tab title="Viewing Version History">
+    - Click the history icon to expand the agent history panel on the right
+    - View a chronological list of all published versions and the draft version
+  </Tab>
+  <Tab title="Editing Agents">
+    - **Draft Agent**: Edit via the history panel or the edit button at the top of the screen
+    - **Live Agent**: Click edit to open and modify the draft version
+    - **Historical Version**: Click edit to overwrite the current draft with this version
+  </Tab>
+  <Tab title="Republishing Historical Versions">
+    - Any previously published version can be republished
+    - Republishing a historical version makes it the new live version
+    - The current live version becomes a historical version
+    - **Note:** Republishing does not affect your draft agent
+  </Tab>
+</Tabs>
+
+<Note>
+  - The draft agent and live agent are separate entities
+  - Changes to your draft do not affect the live agent until published
+  - Republishing a historical version does not overwrite your draft
+  - You can always return to working on your draft after viewing other versions
+</Note>
+
+## **Next steps**
+
+Now that you have created your first agent, it’s time to learn how to set up Knowledge Bases and Actions:
+
+<CardGroup cols={2}>
+  <Card title="Set up your Knowledge Base" icon="head-side-gear" iconType="solid" color="#ffffff" href="/Docs/Agents/knowledge">
+    Create and attatch documents into a knowledge base for agent retrival.
+  </Card>
+  <Card title="Set up your APIs" icon="webhook" color="#ffffff" href="/Docs/Agents/apis">
+    Set up your APIs before you can attatch them to your agent
+  </Card>
+</CardGroup>

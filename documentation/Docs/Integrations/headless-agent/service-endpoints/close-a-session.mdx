@@ -1,0 +1,34 @@
+---
+title: "Close a session"
+description: "End an existing conversation session. Inactive conversations end after 1 hour by default."
+---
+
+## Endpoint details
+
+```
+PUT https://agents.gigaml.com/webhook/close-session
+
+Response codes:
+200 OK: Session closed successfully
+404 Not Found: Session not found
+401 Unauthorized: Invalid API key
+500 Internal Server Error: Server error
+```
+
+## Request parameters
+
+| **Parameter** | **Type** | **Required** | **Description**                                      |
+| ------------- | -------- | ------------ | ---------------------------------------------------- |
+| `ticket_id`   | string   | Yes          | The identifier for the conversation session          |
+| `reason`      | string   | Yes          | The reason for closing the session                   |
+| `status`      | string   | Yes          | Enum defining how the session was closed for logging |
+
+## Example request
+
+```json
+{
+  "ticket_id": "unique-ticket-identifier",
+  "reason": "user_request",
+  "status": "COMPLETED"
+}
+```

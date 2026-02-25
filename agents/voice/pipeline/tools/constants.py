@@ -1,0 +1,1 @@
+LONG_TASK_TIMEOUT_MS = 3000 # 3 seconds

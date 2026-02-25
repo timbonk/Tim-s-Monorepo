@@ -1,0 +1,261 @@
+---
+description: "Give agent real-time context and update global variables with custom code or actions. "
+title: "Code blocks"
+sidebarTitle: "Code Blocks"
+mode: "wide"
+---
+
+## Overview
+
+When configured properly, code blocks let you programmatically:
+
+- Make asynchronous API calls
+- Run custom code in the cloud
+- Process, store, and manage a JSON response
+
+<Info>
+  Code blocks update the global variables and provide context to the agent.
+</Info>
+
+```python
+# Input schema the code block with receive
+input_schema = dict()  # JSON schema (flat, 1-level deep or empty)
+
+# Initialize or process your global variables based on the logic required
+store_updates = dict()  # Type: dict (flat, 1-level deep)
+assistant_message: str = ""        # Type: str (usually a status or response message)
+
+
+# Add your custom code here...
+
+
+# Return a dictionary in the following format (required)
+return {
+    "store_updates": store_updates, # Partial or full global variables (flat JSON schema - 1 level deep)
+    "assistant_message": assistant_message # Full API response or custom code response (string)
+}
+```
+
+## Accessing Secrets
+
+Code blocks can securely access [Secrets](/Docs/Agents/secrets) using the `secrets` dictionary. This allows you to use API keys, tokens, and other sensitive values without hardcoding them.
+
+```python
+# Get a secret value
+api_key = secrets.get("MY_API_KEY")
+
+# Use it in your API calls
+headers = {
+    "Authorization": f"Bearer {api_key}",
+    "Content-Type": "application/json"
+}
+```
+
+<Info>
+  Secret values are automatically redacted from logs and traces. See the [Secrets documentation](/Docs/Agents/secrets) for setup instructions.
+</Info>
+
+## Input Schema
+
+The code block input schema is a valid flat, 1-level deep JSON schema telling the agent what values it can expect anytime during or before the conversation.
+
+```json
+{
+  "type": "object",
+  "properties": {},
+  "required": []
+}
+```
+
+## Example
+
+Our agents can do anything a human support specialist can do. For example, you are the owner and operator a hotel and have asked Giga to manage your reservation requests. You can easily add your business logic to a code block to allow your agents to receive and make reservation requests on your behalf.
+
+### Reservation request input schema
+
+```json
+{
+  "type": "object",
+  "title": "Reservation Request Schema",
+  "required": [
+    "propertyID",
+    "startDate",
+    "endDate",
+    "guestFirstName",
+    "guestLastName",
+    "guestCountry",
+    "guestZip",
+    "guestEmail",
+    "rooms",
+    "adults",
+    "children",
+    "paymentMethod",
+    "roomTypeID"
+  ],
+  "properties": {
+    "rooms": {
+      "type": "number",
+      "maximum": 4,
+      "minimum": 1,
+      "description": "Number of rooms for the reservation"
+    },
+    "adults": {
+      "type": "number",
+      "minimum": 1,
+      "description": "Number of adults for the reservation"
+    },
+    "endDate": {
+      "type": "string",
+      "description": "Check-out date in format YYYY-MM-DD (e.g., 2025-02-14)"
+    },
+    "children": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Number of children for the reservation"
+    },
+    "guestZip": {
+      "type": "string",
+      "description": "ZIP Code"
+    },
+    "startDate": {
+      "type": "string",
+      "description": "Check-in date in format YYYY-MM-DD (e.g., 2025-02-14)"
+    },
+    "guestEmail": {
+      "type": "string",
+      "description": "Email of the guest who is making the reservation"
+    },
+    "guestPhone": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Main phone number of the guest who is making the reservation"
+    },
+    "propertyID": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Property ID",
+      "fetch_from_store": true
+    },
+    "roomTypeID": {
+      "type": [
+        "string"
+      ],
+      "description": "ID for the room you are reserving"
+    },
+    "guestCountry": {
+      "type": "string",
+      "default": "US",
+      "maxLength": 2,
+      "minLength": 2,
+      "description": "Valid ISO-Code for Country (2 characters)"
+    },
+    "guestLastName": {
+      "type": "string",
+      "description": "Last name of the guest who is making the reservation"
+    },
+    "paymentMethod": {
+      "enum": [
+        "cash",
+        "credit",
+        "ebanking",
+        "pay_pal"
+      ],
+      "type": "string",
+      "description": "Payment Method of choice. MUST BE AN ENUM. Choices are cash, credit, ebanking, or pay_pal"
+    },
+    "guestFirstName": {
+      "type": "string",
+      "description": "First name of the guest who is making the reservation"
+    }
+  },
+  "description": "Schema for adding a reservation to the selected property"
+}
+```
+
+### Reservation request code
+
+```python
+assert propertyID is not None
+assert startDate is not None
+assert endDate is not None
+assert guestFirstName is not None
+assert guestLastName is not None
+assert guestCountry is not None
+assert guestZip is not None
+assert guestEmail is not None
+assert guestPhone is not None
+assert roomTypeID is not None
+
+rooms_obj = [
+    {
+        "roomTypeID": roomTypeID,
+        "quantity": int(rooms)
+    }
+]
+
+adults_obj = [
+    {
+        "roomTypeID": roomTypeID,
+        "quantity": int(adults)
+    }
+]
+
+children_obj = [
+    {
+        "roomTypeID": roomTypeID,
+        "quantity": int(children)
+    }
+]
+
+response_str = await book_reservation(
+    propertyID=propertyID,
+    startDate=startDate,
+    endDate=endDate,
+    guestFirstName=guestFirstName,
+    guestLastName=guestLastName,
+    guestCountry=guestCountry,
+    guestZip=guestZip,
+    guestEmail=guestEmail,
+    guestPhone=guestPhone,
+    rooms=rooms_obj,
+    adults=adults_obj,
+    children=children_obj,
+    paymentMethod=paymentMethod,
+)
+
+
+response_json = json.loads(response_str)
+store_updates = dict()
+
+if response_json.get("success") != True:
+    assistant_message = f"Failed to make a reservation. Fix the issue based on this response: '{response_json}'. If you are unable to fix the issue, ask the customer if they'd like to speak to a senior staff member."
+    return {
+        "assistant_message": assistant_message,
+        "store_updates": store_updates,
+    }
+
+
+
+store_updates["reservationID"] = response_json.get("reservationID")
+store_updates["status"] = response_json.get("status")
+store_updates["guestID"] = response_json.get("guestID")
+store_updates["guestFirstName"] = response_json.get("guestFirstName")
+store_updates["guestLastName"] = response_json.get("guestLastName")
+store_updates["guestGender"] = response_json.get("guestGender")
+store_updates["guestEmail"] = response_json.get("guestEmail")
+store_updates["startDate"] = response_json.get("startDate")
+store_updates["endDate"] = response_json.get("endDate")
+store_updates["dateCreated"] = response_json.get("dateCreated")
+store_updates["grandTotal"] = response_json.get("grandTotal")
+
+
+assistant_message = f"Reservation created successfully. Reservation ID: {store_updates['reservationID']}"
+return {
+    "assistant_message": assistant_message,
+    "store_updates": store_updates,
+}
+```

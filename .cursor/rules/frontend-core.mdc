@@ -1,0 +1,7 @@
+---
+description: Core frontend rules — banned libs, state, hooks, imports, styling, folder structure
+globs: workflows/frontend/**
+alwaysApply: false
+---
+
+@workflows/frontend/AGENTS.md

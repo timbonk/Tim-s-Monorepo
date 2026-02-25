@@ -1,0 +1,240 @@
+openapi: 3.0.0
+info:
+  title: Giga Get Simplified Call API
+  description: Retrieve simplified call information with global variables flattened at the top level
+  version: 1.0.0
+  contact:
+    name: Giga Support
+    url: https://gigaml.com
+
+servers:
+  - url: https://api.gigaml.com/v1
+    description: Production server
+
+security:
+  - bearerAuth: []
+
+paths:
+  /external/get-simplified-call-by-customer-e164:
+    get:
+      tags:
+        - By Phone Number
+      summary: Get simplified call with global variables
+      description: |
+        Retrieve simplified call information with all global variables from the agent's variable store flattened at the top level. 
+        
+        This endpoint returns a dynamic response that adapts to your agent's configuration - any variables in the variable store appear as top-level fields.
+        
+        You must provide at least one of `to_number` or `from_number`. When both are provided, the search uses AND logic (calls must match both numbers).
+      operationId: getSimplifiedCallByCustomerE164
+      parameters:
+        - name: to_number
+          in: query
+          required: false
+          description: Phone number in E.164 format (must start with +). Matches the to_number field of calls.
+          schema:
+            type: string
+            pattern: '^\+\d{10,15}$'
+            example: "+19158003702"
+        - name: from_number
+          in: query
+          required: false
+          description: Phone number in E.164 format (must start with +). Matches the from_number field of calls.
+          schema:
+            type: string
+            pattern: '^\+\d{10,15}$'
+            example: "+14155399320"
+      x-codeSamples:
+        - lang: curl
+          label: cURL
+          source: |
+            curl -X GET "https://api.gigaml.com/v1/external/get-simplified-call-by-customer-e164?to_number=%2B19158003702&from_number=%2B14155399320" \
+              -H "Authorization: Bearer YOUR_API_KEY"
+      responses:
+        '200':
+          description: Simplified call data retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimplifiedCallResponse'
+        '400':
+          description: Invalid request parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                missing_params:
+                  summary: No phone number provided
+                  value:
+                    detail: "At least one of to_number or from_number is required"
+                invalid_to_number:
+                  summary: Invalid to_number format
+                  value:
+                    detail: "to_number must be in E.164 format (start with +)"
+                invalid_from_number:
+                  summary: Invalid from_number format
+                  value:
+                    detail: "from_number must be in E.164 format (start with +)"
+        '401':
+          description: Invalid or missing API key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "Invalid or missing API key"
+        '404':
+          description: No calls found for the provided phone numbers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                detail: "No calls found for the provided phone number(s)"
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: "An unexpected error occurred"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Include your API key in the Authorization header as "Bearer YOUR_API_KEY"
+
+  schemas:
+    SimplifiedCallResponse:
+      type: object
+      description: Simplified call response with core fields and dynamic global variables
+      required:
+        - call_id
+        - status
+      properties:
+        call_id:
+          type: string
+          description: Unique identifier for the call
+          example: "call_abc123"
+        external_conversation_id:
+          type: string
+          nullable: true
+          description: External conversation ID
+          example: null
+        call_medium:
+          type: string
+          nullable: true
+          description: Medium of communication
+          example: "voice"
+        status:
+          type: string
+          description: Call status
+          example: "completed"
+        reason:
+          type: string
+          nullable: true
+          description: Reason for call ending
+          example: null
+        created_at:
+          type: string
+          nullable: true
+          format: date-time
+          description: ISO 8601 timestamp when the call was created
+          example: "2026-02-09T22:19:24.982000Z"
+        closed_at:
+          type: string
+          nullable: true
+          format: date-time
+          description: ISO 8601 timestamp when the call ended
+          example: "2026-02-09T22:20:27.493000Z"
+        duration:
+          type: integer
+          nullable: true
+          description: Call duration in seconds
+          example: 45
+        agent_id:
+          type: string
+          nullable: true
+          description: Unique identifier of the AI agent
+          example: "agent_12345"
+        agent_name:
+          type: string
+          nullable: true
+          description: Name of the AI agent
+          example: "Customer Support Agent"
+        language:
+          type: string
+          nullable: true
+          description: Language of the call
+          example: "en-US"
+        from_number:
+          type: string
+          nullable: true
+          description: Caller's phone number in E.164 format
+          example: "+14155551234"
+        to_number:
+          type: string
+          nullable: true
+          description: Called phone number in E.164 format
+          example: "+19155559876"
+        sentiment:
+          type: string
+          nullable: true
+          description: Overall sentiment of the call
+          enum: ["very_happy", "happy", "neutral", "unhappy"]
+          example: "happy"
+        transfer_to:
+          type: string
+          nullable: true
+          description: Identifier or number where the call was transferred
+          example: null
+        is_outbound:
+          type: boolean
+          nullable: true
+          description: Whether this was an outbound call
+          example: false
+        recording_url:
+          type: string
+          nullable: true
+          format: uri
+          description: URL to download the call recording
+          example: "https://storage.gigaml.com/recordings/call_abc123.mp3"
+      additionalProperties: true
+      example:
+        call_id: "call_abc123"
+        external_conversation_id: null
+        call_medium: "voice"
+        status: "completed"
+        reason: null
+        created_at: "2026-02-09T22:19:24.982000Z"
+        closed_at: "2026-02-09T22:20:27.493000Z"
+        duration: 45
+        agent_id: "agent_12345"
+        agent_name: "Customer Support Agent"
+        language: "en-US"
+        from_number: "+14155551234"
+        to_number: "+19155559876"
+        sentiment: "happy"
+        transfer_to: null
+        is_outbound: false
+        recording_url: "https://storage.gigaml.com/recordings/call_abc123.mp3"
+        firstName: "John"
+        lastName: "Smith"
+        fullName: "John Smith"
+        userGuid: "user-123"
+        locationName_1: "Main Street Store"
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+        detail:
+          type: string
+          description: Detailed error message
+

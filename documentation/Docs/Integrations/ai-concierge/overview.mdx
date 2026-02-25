@@ -1,0 +1,75 @@
+---
+description: "Integrate the AI Concierge SDK in iOS, Android, or React Native"
+title: "AI Concierge SDK Overview"
+---
+
+<Warning>
+  Contact your Giga account manager to have this feature enabled for you and get integration help.
+</Warning>
+
+Learn how to use the Giga AI Concierge SDK to build an AI-first experience inside your mobile app. You can reuse your existing authentication, integrations, and workflows while taking advantage of Giga's agent platform.
+
+## Choose Your Platform
+
+<CardGroup cols={3}>
+  <Card title="iOS SDK" icon="apple" iconType="solid" href="/Docs/Integrations/ai-concierge/ios">
+    Native iOS setup and client initialization.
+  </Card>
+  <Card title="Android SDK" icon="android" iconType="solid" href="/Docs/Integrations/ai-concierge/android">
+    Native Android setup and client initialization.
+  </Card>
+  <Card title="React Native SDK" icon="react" iconType="solid" href="/Docs/Integrations/ai-concierge/overview">
+    React Native setup and overview.
+  </Card>
+</CardGroup>
+
+---
+
+## Voice Navigation (Default Tools)
+
+Voice Navigation lets your agent tap, scroll, type, and take screenshots inside your React Native app by calling client-side tools that you register. The AI Concierge SDK includes prebuilt Voice Navigation tool handlers so you can register them directly.
+
+### Register Tools and Bridge to Native
+
+```typescript AgentScreen.tsx
+import { useEffect } from 'react';
+import { useAgent } from '@giga/giga-react-native-ai-concierge';
+import { voiceNavigationTools } from '@giga/giga-react-native-ai-concierge';
+
+export default function AgentScreen() {
+  const { registerClientSideTools } = useAgent('<AGENT_ID>');
+
+  useEffect(() =>
+    registerClientSideTools({
+      navigation_tap: voiceNavigationTools.tap,
+      navigation_scroll: voiceNavigationTools.scroll,
+      navigation_type: voiceNavigationTools.type,
+      navigation_screenshot: voiceNavigationTools.screenshot,
+    }),
+  []);
+}
+```
+
+### Coverage and Caveats
+
+- Works automatically with standard UIKit, SwiftUI, Android Views, and Compose elements
+- Custom views without accessibility traits or content descriptions are not discoverable
+- WebView content requires a JavaScript bridge
+- System dialogs are limited due to a different window context
+- The app must be in the foreground to receive tool calls
+
+---
+
+## React Native
+
+If you are using React Native, start here:
+
+- [React Native](/Docs/Integrations/ai-concierge/react-native-example)
+
+---
+
+## Session Tokens
+
+All platforms use the same session token flow. Set it up here:
+
+- [Session Tokens](/Docs/Integrations/ai-concierge/session-tokens)

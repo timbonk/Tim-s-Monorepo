@@ -1,0 +1,77 @@
+---
+title: "External Telephony"
+description: "Giga supports Elastic SIP trunking for telephony integration. This guide provides step-by-step instructions for connecting your SIP provider to our telephony server using Twilio as an example."
+---
+
+## Setup Instructions
+
+### Step 1: Create an Elastic SIP Trunk
+
+1. Log into your Twilio console
+2. Navigate to **Elastic SIP Trunking** in the left sidebar
+3. Click **Create new SIP Trunk**
+4. Configure your trunk settings:
+   - Enable **SIP REFER** if you plan to use call transfers within the Giga platform
+   - Complete the trunk creation process
+
+**<u>insert image</u>**
+
+### **Step 2: Configure Outbound Termination**
+
+1. In your SIP trunk configuration, navigate to **Termination** (left sidebar)
+2. Set up a **Termination SIP URI**
+3. **Important**: Record this URI - you'll need to provide it to your Giga account manager
+
+**<u>insert image</u>**
+
+### **Step 3: Set Up Authentication**
+
+Giga currently requires username/password authentication (IP ACL is not supported).
+
+1. Create a new **Credential List** in your Twilio console
+2. Generate or set a username and password
+3. **Important**: Save these credentials securely - they'll be used for SIP server authentication
+
+**<u>insert image</u>**
+
+### **Step 4: Configure Inbound Origination**
+
+1. Navigate to the **Origination** tab in your SIP trunk settings
+2. Add Giga's SIP URI as a new origination endpoint:
+
+   Copy
+
+   ```
+   sip:1isdwx931hs.sip.livekit.cloud
+   ```
+
+**<u>insert image</u>**
+
+### **Step 5: Attach Phone Numbers**
+
+1. Purchase or assign existing phone numbers to your configured SIP trunk
+2. Ensure all numbers you want to integrate are properly attached to the trunk
+
+**<u>insert image</u>**
+
+### **Step 6: Complete Setup with Giga**
+
+Contact your Giga account manager with the following information:
+
+- **Phone numbers**: Complete list of mobile numbers to add to your organization
+- **Termination URI**: Your termination SIP URI (required for outbound calling)
+- **Authentication credentials**: Username and password from Step 3 (required for outbound)
+- **Agent routing**: Specify which Giga agent each phone number should route to
+
+<Warning>
+  Expect setup completion within 2 business days after providing all required information.
+</Warning>
+
+### **Support**
+
+For technical assistance or questions about SIP integration, please contact your assigned Giga account manager or reach out to our support team.
+
+<Note>
+  - This integration supports both inbound and outbound calling
+  - All authentication must use username/password - IP ACL authentication is not currently supported
+</Note>

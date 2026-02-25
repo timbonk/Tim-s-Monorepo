@@ -1,0 +1,114 @@
+name: analytics service integration tests
+
+on:
+  pull_request:
+    paths:
+      - 'analytics_service/**'
+      - 'db/analytics/**'
+      - '.github/workflows/integration-tests-analytics-service.yml'
+  push:
+    branches: [main, dev]
+    paths:
+      - 'analytics_service/**'
+      - 'db/analytics/**'
+      - '.github/workflows/integration-tests-analytics-service.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-tests-analytics-service-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: analytics service integration tests (vitest)
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    services:
+      postgres-primary:
+        image: postgres:14
+        env:
+          POSTGRES_DB: giga_support
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d giga_support"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+      postgres-analytics:
+        image: postgres:18
+        env:
+          POSTGRES_DB: analytics
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d analytics"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      ENV: local
+      ANALYTICS_TOKEN: test-token
+      INTEGRATION_TEST: 'true'
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/analytics?sslmode=disable
+      DATABASE_PRIMARY_URL: postgresql://postgres:postgres@localhost:5433/giga_support
+      DATABASE_ANALYTICS_URL: postgresql://postgres:postgres@localhost:5432/analytics
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: 'yarn'
+          cache-dependency-path: analytics_service/yarn.lock
+
+      - name: Install dbmate
+        run: |
+          curl -fsSL https://github.com/amacneil/dbmate/releases/latest/download/dbmate-linux-amd64 -o dbmate
+          chmod +x dbmate
+          sudo mv dbmate /usr/local/bin/
+
+      - name: Create uuidv7 shim
+        run: |
+          psql "$DATABASE_URL" -c "CREATE OR REPLACE FUNCTION uuidv7() RETURNS uuid AS \$\$ SELECT gen_random_uuid(); \$\$ LANGUAGE sql;"
+
+      - name: Run database migrations
+        working-directory: db/analytics
+        run: make up
+
+      - name: Install dependencies
+        working-directory: analytics_service
+        run: yarn install --frozen-lockfile --ignore-engines
+
+      - name: Build
+        working-directory: analytics_service
+        run: yarn build
+
+      - name: Start analytics service
+        working-directory: analytics_service
+        run: |
+          node dist/http/analytics/start.js &
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:4000/health > /dev/null 2>&1; then
+              echo "Analytics service is ready"
+              exit 0
+            fi
+            echo "Waiting for analytics service... ($i/30)"
+            sleep 1
+          done
+          echo "Analytics service failed to start"
+          exit 1
+
+      - name: Run integration tests
+        working-directory: analytics_service
+        run: yarn test:integration

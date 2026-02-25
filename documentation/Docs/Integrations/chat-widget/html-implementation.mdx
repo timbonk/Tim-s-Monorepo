@@ -1,0 +1,28 @@
+---
+description: "Configure your chat widget with HTML"
+title: "HTML implementation"
+---
+
+```html
+<script>
+  // Configure your chat widget
+  window.CHAT_WIDGET_CONFIG = {
+    agent_template_id: "YOUR_AGENT_TEMPLATE_ID", // Replace with your agent template ID
+    company_name: "Your Company",
+    primary_color: "#000000",
+    primary_text_color: "#ffffff",
+    position: "bottom-right",
+    tagline: "Ready when you are.",
+    icon_url: "https://your-icon-url.com/icon.png",
+    secondary_color: "rgb(245 245 245)",
+    secondary_text_color: "#000000",
+    org_id: "YOUR_ORG_ID" // Optional
+  };
+</script>
+
+<script src="https://widget.gigaml.com/inject-gigaml.js" defer></script>
+```
+
+<Note>
+  The configuration object **must** be named **CHAT_WIDGET_CONFIG** for the widget to function properly. Using any other variable name will prevent the widget from loading correctly.
+</Note>

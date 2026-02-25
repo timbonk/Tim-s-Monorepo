@@ -1,0 +1,46 @@
+name: analytics service typecheck
+
+on:
+  pull_request:
+    paths:
+      - 'analytics_service/**'
+      - '.github/workflows/typecheck-analytics-service.yml'
+  push:
+    branches: [main, dev]
+    paths:
+      - 'analytics_service/**'
+      - '.github/workflows/typecheck-analytics-service.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: typecheck-analytics-service-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck:
+    name: analytics service typecheck
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    defaults:
+      run:
+        working-directory: analytics_service
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: 'yarn'
+          cache-dependency-path: analytics_service/yarn.lock
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile --ignore-engines
+
+      - name: Check formatting
+        run: yarn prettier --check .
+
+      - name: Run typecheck
+        run: yarn typecheck

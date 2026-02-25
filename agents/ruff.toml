@@ -1,0 +1,33 @@
+target-version = "py312"
+line-length = 100
+
+[lint]
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings - trailing whitespace, blank lines (all auto-fixable)
+    "F",      # Pyflakes
+    "I",      # isort
+    "B",      # flake8-bugbear - mutable defaults, bare except, raise without from
+    "UP",     # pyupgrade - modernize to py312 syntax
+    "SIM",    # flake8-simplify - contextlib.suppress, collapsible with, etc.
+    "C4",     # flake8-comprehensions - unnecessary list/dict/set wrapping
+    "PIE",    # flake8-pie - unnecessary pass, reimplemented builtins
+    "RUF",    # Ruff-specific - unused noqa, dangling tasks, ambiguous unicode
+    "PERF",   # perflint - manual list building, unnecessary list() casts
+    "T10",    # no debugger - catches leftover breakpoint()/import pdb
+]
+ignore = [
+    "E501",    # Line length - not in scope, handled by formatter
+    "SIM102",  # Collapsible if - often reduces readability (ignored by Polars, LangChain, Hatch)
+    "SIM108",  # Use ternary - too aggressive on complex conditions
+    "SIM117",  # Multiple with - known bug mixing async/sync context managers
+    "RUF012",  # Mutable class defaults - false positives with Pydantic models
+    "RUF001",  # Ambiguous unicode in strings - defer normalization/noise reduction
+    "RUF003",  # Ambiguous unicode in comments - defer normalization/noise reduction
+]
+
+[lint.per-file-ignores]
+"__init__.py" = ["F401"]            # Re-exports are the whole point of __init__
+"tests/**" = ["B011", "RUF001", "RUF003"]  # Assertions, unicode in test data
+"api/**" = ["B008"]                 # FastAPI Depends() pattern uses function calls in defaults
+"translation/api/**" = ["B008"]     # FastAPI Depends() pattern uses function calls in defaults

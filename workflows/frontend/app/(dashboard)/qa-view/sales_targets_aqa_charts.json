@@ -1,0 +1,758 @@
+{
+  "id": "view_097a5c97-6659-4f60-82ba-9bc7181a987a",
+  "name": "QA Review",
+  "updated_at": "2025-11-03T05:10:26.037Z",
+  "charts": [
+    {
+      "id": "chart_f7037ce9-2a92-41e9-9441-f1107b119335",
+      "title": "High Latency Trend",
+      "type": "line",
+      "position": {
+        "xPos": 6,
+        "yPos": 4,
+        "xSpan": 6,
+        "ySpan": 4
+      },
+      "is_show_legend": true,
+      "data": {
+        "chart_data": [
+          {
+            "name": "High Latency",
+            "on_click": null,
+            "data": [
+              {
+                "label": 1761548400000,
+                "value": 0.18,
+                "color": null,
+                "on_click": null
+              },
+              {
+                "label": 1761634800000,
+                "value": 0.25,
+                "color": null,
+                "on_click": null
+              },
+              {
+                "label": 1761721200000,
+                "value": 0.19,
+                "color": null,
+                "on_click": null
+              },
+              {
+                "label": 1761807600000,
+                "value": 0.14,
+                "color": null,
+                "on_click": null
+              },
+              {
+                "label": 1761894000000,
+                "value": 0.21,
+                "color": null,
+                "on_click": null
+              },
+              {
+                "label": 1761980400000,
+                "value": 0.09,
+                "color": null,
+                "on_click": null
+              },
+              {
+                "label": 1762066800000,
+                "value": 0.15,
+                "color": null,
+                "on_click": null
+              }
+            ]
+          }
+        ],
+        "metrics": [],
+        "y_axis": "percentage",
+        "timezone": "America/Los_Angeles"
+      },
+      "comparison_data": []
+    },
+    {
+      "id": "chart_571fe83e-6f2d-428c-8461-1ea7823f13cd",
+      "title": "Hallucination Severity Trend",
+      "type": "line",
+      "position": {
+        "xPos": 6,
+        "yPos": 0,
+        "xSpan": 6,
+        "ySpan": 4
+      },
+      "is_show_legend": true,
+      "data": {
+        "chart_data": [
+          {
+            "name": "tool_mismatch",
+            "on_click": {
+              "time_range": {
+                "start_time": 1761548400000,
+                "end_time": 1762156800000,
+                "timezone": "America/Los_Angeles"
+              }
+            },
+            "data": [
+              {
+                "label": 1761548400000,
+                "value": 45.71734475374733,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761548400000,
+                    "end_time": 1761634800000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761634800000,
+                "value": 46.84941260234959,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761634800000,
+                    "end_time": 1761721200000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761721200000,
+                "value": 43.469591226321036,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761721200000,
+                    "end_time": 1761807600000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761807600000,
+                "value": 45.32814238042269,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761807600000,
+                    "end_time": 1761894000000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761894000000,
+                "value": 44.364320426399125,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761894000000,
+                    "end_time": 1761980400000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761980400000,
+                "value": 44.02974402974403,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761980400000,
+                    "end_time": 1762066800000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1762066800000,
+                "value": 40.67380633645694,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1762066800000,
+                    "end_time": 1762153200000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "false_information",
+            "on_click": {
+              "time_range": {
+                "start_time": 1761548400000,
+                "end_time": 1762156800000,
+                "timezone": "America/Los_Angeles"
+              }
+            },
+            "data": [
+              {
+                "label": 1761548400000,
+                "value": 38.1513204853676,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761548400000,
+                    "end_time": 1761634800000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761634800000,
+                "value": 37.98504805980777,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761634800000,
+                    "end_time": 1761721200000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761721200000,
+                "value": 40.511797939514786,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761721200000,
+                    "end_time": 1761807600000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761807600000,
+                "value": 38.98776418242492,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761807600000,
+                    "end_time": 1761894000000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761894000000,
+                "value": 39.159742906411665,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761894000000,
+                    "end_time": 1761980400000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761980400000,
+                "value": 38.68153868153868,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761980400000,
+                    "end_time": 1762066800000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1762066800000,
+                "value": 39.870593485051316,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1762066800000,
+                    "end_time": 1762153200000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "resolution_fabrication",
+            "on_click": {
+              "time_range": {
+                "start_time": 1761548400000,
+                "end_time": 1762156800000,
+                "timezone": "America/Los_Angeles"
+              }
+            },
+            "data": [
+              {
+                "label": 1761548400000,
+                "value": 11.206281227694504,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761548400000,
+                    "end_time": 1761634800000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761634800000,
+                "value": 10.430758276966893,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761634800000,
+                    "end_time": 1761721200000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761721200000,
+                "value": 10.734463276836157,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761721200000,
+                    "end_time": 1761807600000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761807600000,
+                "value": 12.068965517241379,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761807600000,
+                    "end_time": 1761894000000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761894000000,
+                "value": 11.631917228405706,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761894000000,
+                    "end_time": 1761980400000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761980400000,
+                "value": 12.498212498212498,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761980400000,
+                    "end_time": 1762066800000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1762066800000,
+                "value": 13.90004462293619,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1762066800000,
+                    "end_time": 1762153200000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "other",
+            "on_click": {
+              "time_range": {
+                "start_time": 1761548400000,
+                "end_time": 1762156800000,
+                "timezone": "America/Los_Angeles"
+              }
+            },
+            "data": [
+              {
+                "label": 1761548400000,
+                "value": 4.925053533190578,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761548400000,
+                    "end_time": 1761634800000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761634800000,
+                "value": 4.734781060875756,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761634800000,
+                    "end_time": 1761721200000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761721200000,
+                "value": 5.284147557328016,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761721200000,
+                    "end_time": 1761807600000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761807600000,
+                "value": 3.6151279199110125,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761807600000,
+                    "end_time": 1761894000000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761894000000,
+                "value": 4.8440194387835085,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761894000000,
+                    "end_time": 1761980400000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1761980400000,
+                "value": 4.790504790504791,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761980400000,
+                    "end_time": 1762066800000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              },
+              {
+                "label": 1762066800000,
+                "value": 5.555555555555555,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1762066800000,
+                    "end_time": 1762153200000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "metrics": [],
+        "y_axis": "percentage",
+        "timezone": "America/Los_Angeles"
+      },
+      "comparison_data": []
+    },
+    {
+      "id": "chart_1f67fbde-22b1-4239-9b91-9681b2227aa1",
+      "title": "Poor Performance Trend",
+      "type": "line",
+      "position": {
+        "xPos": 6,
+        "yPos": 8,
+        "xSpan": 6,
+        "ySpan": 4
+      },
+      "is_show_legend": true,
+      "data": {
+        "chart_data": [
+          {
+            "name": "unhappy",
+            "on_click": {
+              "time_range": {
+                "start_time": 1761548400000,
+                "end_time": 1762156800000,
+                "timezone": "America/Los_Angeles"
+              },
+              "sentiments": ["unhappy"]
+            },
+            "data": [
+              {
+                "label": 1761548400000,
+                "value": 0.235,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761548400000,
+                    "end_time": 1761634800000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  },
+                  "sentiments": ["unhappy"]
+                }
+              },
+              {
+                "label": 1761634800000,
+                "value": 0.167,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761634800000,
+                    "end_time": 1761721200000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  },
+                  "sentiments": ["unhappy"]
+                }
+              },
+              {
+                "label": 1761721200000,
+                "value": 0.368,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761721200000,
+                    "end_time": 1761807600000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  },
+                  "sentiments": ["unhappy"]
+                }
+              },
+              {
+                "label": 1761807600000,
+                "value": 0.435,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761807600000,
+                    "end_time": 1761894000000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  },
+                  "sentiments": ["unhappy"]
+                }
+              },
+              {
+                "label": 1761894000000,
+                "value": 0.221,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761894000000,
+                    "end_time": 1761980400000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  },
+                  "sentiments": ["unhappy"]
+                }
+              },
+              {
+                "label": 1761980400000,
+                "value": 0.249,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1761980400000,
+                    "end_time": 1762066800000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  },
+                  "sentiments": ["unhappy"]
+                }
+              },
+              {
+                "label": 1762066800000,
+                "value": 0.36,
+                "color": null,
+                "on_click": {
+                  "time_range": {
+                    "start_time": 1762066800000,
+                    "end_time": 1762153200000,
+                    "timezone": "America/Los_Angeles",
+                    "lookback": "custom"
+                  },
+                  "sentiments": ["unhappy"]
+                }
+              }
+            ]
+          }
+        ],
+        "metrics": [],
+        "y_axis": "percentage",
+        "timezone": "America/Los_Angeles"
+      },
+      "comparison_data": []
+    }
+  ],
+  "charts_format": [
+    {
+      "id": "chart_907e54ab-c6ba-40d8-b032-be2bbf8a12d1",
+      "title": "DWR Unresolved Trend",
+      "chart_type": "line",
+      "metric_types": ["percentage"],
+      "position_x": 0,
+      "position_y": 0,
+      "width": 6,
+      "height": 4,
+      "is_show_legend": true,
+      "is_show_prior_period": false,
+      "view": "view_097a5c97-6659-4f60-82ba-9bc7181a987a",
+      "optional": {},
+      "filters": [
+        {
+          "id": 3229,
+          "field": "created_at",
+          "values": [],
+          "chart": "chart_907e54ab-c6ba-40d8-b032-be2bbf8a12d1"
+        },
+        {
+          "id": 3230,
+          "field": "dwr_result",
+          "values": ["no"],
+          "chart": "chart_907e54ab-c6ba-40d8-b032-be2bbf8a12d1"
+        }
+      ]
+    },
+    {
+      "id": "chart_f7037ce9-2a92-41e9-9441-f1107b119335",
+      "title": "High Latency Trend",
+      "chart_type": "line",
+      "metric_types": ["percentage"],
+      "position_x": 6,
+      "position_y": 4,
+      "width": 6,
+      "height": 4,
+      "is_show_legend": true,
+      "is_show_prior_period": false,
+      "view": "view_097a5c97-6659-4f60-82ba-9bc7181a987a",
+      "optional": {},
+      "filters": [
+        {
+          "id": 3231,
+          "field": "created_at",
+          "values": [],
+          "chart": "chart_f7037ce9-2a92-41e9-9441-f1107b119335"
+        },
+        {
+          "id": 3232,
+          "field": "high_latency",
+          "values": ["true"],
+          "chart": "chart_f7037ce9-2a92-41e9-9441-f1107b119335"
+        }
+      ]
+    },
+    {
+      "id": "chart_571fe83e-6f2d-428c-8461-1ea7823f13cd",
+      "title": "Hallucination Severity Trend",
+      "chart_type": "line",
+      "metric_types": ["percentage"],
+      "position_x": 6,
+      "position_y": 0,
+      "width": 6,
+      "height": 4,
+      "is_show_legend": true,
+      "is_show_prior_period": false,
+      "view": "view_097a5c97-6659-4f60-82ba-9bc7181a987a",
+      "optional": {},
+      "filters": [
+        {
+          "id": 3233,
+          "field": "created_at",
+          "values": [],
+          "chart": "chart_571fe83e-6f2d-428c-8461-1ea7823f13cd"
+        },
+        {
+          "id": 3234,
+          "field": "hallucination_type",
+          "values": [],
+          "chart": "chart_571fe83e-6f2d-428c-8461-1ea7823f13cd"
+        },
+        {
+          "id": 3235,
+          "field": "hallucination_severity",
+          "values": ["High"],
+          "chart": "chart_571fe83e-6f2d-428c-8461-1ea7823f13cd"
+        }
+      ]
+    },
+    {
+      "id": "chart_1f67fbde-22b1-4239-9b91-9681b2227aa1",
+      "title": "Poor Performance Trend",
+      "chart_type": "line",
+      "metric_types": ["percentage"],
+      "position_x": 6,
+      "position_y": 8,
+      "width": 6,
+      "height": 4,
+      "is_show_legend": true,
+      "is_show_prior_period": false,
+      "view": "view_097a5c97-6659-4f60-82ba-9bc7181a987a",
+      "optional": {},
+      "filters": [
+        {
+          "id": 3236,
+          "field": "created_at",
+          "values": [],
+          "chart": "chart_1f67fbde-22b1-4239-9b91-9681b2227aa1"
+        },
+        {
+          "id": 3237,
+          "field": "sentiment",
+          "values": ["unhappy"],
+          "chart": "chart_1f67fbde-22b1-4239-9b91-9681b2227aa1"
+        }
+      ]
+    }
+  ]
+}

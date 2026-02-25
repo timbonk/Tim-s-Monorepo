@@ -1,0 +1,56 @@
+---
+title: "Custom Fields"
+description: "Create custom data fields to track specific information from customer conversations."
+sidebarTitle: "Custom Fields"
+mode: "wide"
+---
+
+Custom fields allow you to capture and track specific data points from customer interactions. Your AI agent can automatically extract and store this information during conversations for analysis and reporting.
+
+![Create Custom Field Gi](/Docs/doc-gifs/CreateCustomField.gif)
+
+### Field Types
+
+Choose the data type that matches the information you want to track:
+
+1. Navigate to **Custom fields** in the sidebar
+2. Click **Create custom field**
+3. Complete the field configuration
+
+### Field Convfiguration
+
+| **Setting** | **Purpose**                       | **Example**                                          |
+| ----------- | --------------------------------- | ---------------------------------------------------- |
+| Field name  | Unique identifier for the field   | `late_checkout_requested`                            |
+| Field type  | Data type this field will store   | Boolean                                              |
+| Description | What this field tracks            | "Indicates whether customer requested late checkout" |
+| Examples    | Sample values to guide the AI     | `true`, `false`                                      |
+| Agent       | Which agent this field applies to | Select from your agents                              |
+
+### **Adding Examples**
+
+Examples help the AI understand what data to extract:
+
+1. In the **Examples** section, enter sample values
+2. Click **Add example** or press Enter to save each example
+3. Provide multiple examples to improve accuracy
+
+### **Managing Custom Fields**
+
+View and organize your custom fields:
+
+- **Search**: Find specific fields using the search bar
+- **Field details**: See name, type, description, and associated agent
+- **Edit**: Modify existing field settings
+- **Agent assignment**: Track which agent each field belongs to
+
+### **How It Works**
+
+Once created, your AI agent automatically:
+
+- Analyzes customer conversations
+- Extracts relevant data based on your field definitions
+- Stores the information for reporting and analysis
+- Uses your examples to understand what data to capture
+
+Custom fields appear in conversation analytics and can be used for filtering and reporting on customer interactions.

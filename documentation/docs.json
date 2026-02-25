@@ -1,0 +1,375 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Giga Documentation",
+  "colors": {
+    "primary": "#0D9373",
+    "light": "#07C983",
+    "dark": "#0D9373"
+  },
+  "favicon": "/logo/metallic.svg",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Docs",
+        "groups": [
+          {
+            "group": "Welcome",
+            "pages": [
+              "Welcome/get-started"
+            ]
+          },
+          {
+            "group": "Analytics",
+            "pages": [
+              "Docs/Analytics/dashboard",
+              "Docs/Analytics/tickets"
+            ]
+          },
+          {
+            "group": "Agents",
+            "pages": [
+              "Docs/Agents/my-agents",
+              "Docs/Agents/knowledge",
+              "Docs/Agents/apis",
+              "Docs/Agents/secrets",
+              "Docs/Agents/mobile-numbers",
+              "Docs/Agents/intents",
+              "Docs/Agents/custom-fields"
+            ]
+          },
+          {
+            "group": "Build",
+            "pages": [
+              {
+                "group": "Voice Agents",
+                "pages": [
+                  "Docs/Build/voice-agents/overview",
+                  {
+                    "group": "Policies",
+                    "pages": [
+                      "Docs/Build/policies/policy-overview",
+                      {
+                        "group": "Scenarios",
+                        "pages": [
+                          "Docs/Build/policies/scenarios",
+                          "Docs/Build/policies/scenarios-inbound",
+                          "Docs/Build/policies/scenarios-outbound"
+                        ]
+                      },
+                      "Docs/Build/policies/support-documents",
+                      "Docs/Build/policies/brand",
+                      "Docs/Build/policies/rules"
+                    ]
+                  },
+                  {
+                    "group": "Data Sources", 
+                    "pages": [
+                      "Docs/Build/data-sources/data-sources-overview",
+                      "Docs/Build/data-sources/knowledge-overview",
+                      "Docs/Build/data-sources/api-overview"
+                    ]
+                  },
+                  {
+                    "group": "Personalization",
+                    "pages": [
+                      "Docs/Build/voice-agents/personalization/personalization-overview",
+                      "Docs/Build/voice-agents/personalization/identities",
+                      "Docs/Build/voice-agents/personalization/phone",
+                      "Docs/Build/voice-agents/personalization/conversation"
+                    ]
+                  },
+                  {
+                    "group": "Evaluation",
+                    "pages": [
+                      "Docs/Build/evaluation/evaluation-overview",
+                      "Docs/Build/evaluation/experiments",
+                      "Docs/Build/evaluation/test-cases",
+                      "Docs/Build/evaluation/test-results",
+                      "Docs/Build/evaluation/litmus"
+                    ]
+                  },
+                  {
+                    "group": "Advanced",
+                    "pages": [
+                      "Docs/Build/advanced/advanced-overview",
+                      "Docs/Build/advanced/global-variables",
+                      "Docs/Build/advanced/initialization-code",
+                      "Docs/Build/advanced/post-conversation-code",
+                      "Docs/Build/advanced/code-blocks"
+                    ]
+                  },
+                  "Docs/Build/voice-agents/review"
+                ]
+              },
+              {
+                "group": "Chat Agents",
+                "pages": [
+                  "Docs/Build/chat-agents/overview",
+                  {
+                    "group": "Policies",
+                    "pages": [
+                      "Docs/Build/policies/policy-overview",
+                      {
+                        "group": "Scenarios",
+                        "pages": [
+                          "Docs/Build/policies/scenarios",
+                          "Docs/Build/policies/scenarios-inbound",
+                          "Docs/Build/policies/scenarios-outbound"
+                        ]
+                      },
+                      "Docs/Build/policies/support-documents",
+                      "Docs/Build/policies/brand",
+                      "Docs/Build/policies/rules"
+                    ]
+                  },
+                  {
+                    "group": "Data Sources",
+                    "pages": [
+                      "Docs/Build/data-sources/data-sources-overview",
+                      "Docs/Build/data-sources/knowledge-overview",
+                      "Docs/Build/data-sources/api-overview"
+                    ]
+                  },
+                  {
+                    "group": "Personalization", 
+                    "pages": [
+                      "Docs/Build/chat-agents/personalization/personalization-overview",
+                      "Docs/Build/chat-agents/personalization/identities",
+                      "Docs/Build/chat-agents/personalization/conversation"
+                    ]
+                  },
+                  {
+                    "group": "Evaluation",
+                    "pages": [
+                      "Docs/Build/evaluation/evaluation-overview",
+                      "Docs/Build/evaluation/experiments",
+                      "Docs/Build/evaluation/test-cases", 
+                      "Docs/Build/evaluation/test-results",
+                      "Docs/Build/evaluation/litmus"
+                    ]
+                  },
+                  {
+                    "group": "Advanced",
+                    "pages": [
+                      "Docs/Build/advanced/advanced-overview",
+                      "Docs/Build/advanced/global-variables",
+                      "Docs/Build/advanced/initialization-code",
+                      "Docs/Build/advanced/post-conversation-code",
+                      "Docs/Build/advanced/code-blocks"
+                    ]
+                  },
+                  "Docs/Build/chat-agents/review"
+                ]
+              },
+              {
+                "group": "Multi Modal Agents",
+                "pages": [
+                  "Docs/Build/voice-agents/overview",
+                  {
+                    "group": "Policies",
+                    "pages": [
+                      "Docs/Build/policies/policy-overview",
+                      {
+                        "group": "Scenarios",
+                        "pages": [
+                          "Docs/Build/policies/scenarios",
+                          "Docs/Build/policies/scenarios-inbound",
+                          "Docs/Build/policies/scenarios-outbound"
+                        ]
+                      },
+                      "Docs/Build/policies/support-documents",
+                      "Docs/Build/policies/brand",
+                      "Docs/Build/policies/rules"
+                    ]
+                  },
+                  {
+                    "group": "Data Sources", 
+                    "pages": [
+                      "Docs/Build/data-sources/data-sources-overview",
+                      "Docs/Build/data-sources/knowledge-overview",
+                      "Docs/Build/data-sources/api-overview"
+                    ]
+                  },
+                  {
+                    "group": "Personalization",
+                    "pages": [
+                      "Docs/Build/voice-agents/personalization/personalization-overview",
+                      "Docs/Build/voice-agents/personalization/identities",
+                      "Docs/Build/voice-agents/personalization/phone",
+                      "Docs/Build/voice-agents/personalization/conversation"
+                    ]
+                  },
+                  {
+                    "group": "Evaluation",
+                    "pages": [
+                      "Docs/Build/evaluation/evaluation-overview",
+                      "Docs/Build/evaluation/experiments",
+                      "Docs/Build/evaluation/test-cases",
+                      "Docs/Build/evaluation/test-results",
+                      "Docs/Build/evaluation/litmus"
+                    ]
+                  },
+                  {
+                    "group": "Advanced",
+                    "pages": [
+                      "Docs/Build/advanced/advanced-overview",
+                      "Docs/Build/advanced/global-variables",
+                      "Docs/Build/advanced/initialization-code",
+                      "Docs/Build/advanced/post-conversation-code",
+                      "Docs/Build/advanced/code-blocks"
+                    ]
+                  },
+                  "Docs/Build/voice-agents/review"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "Integrations",
+            "pages": [
+              {
+                "group": "Chat Widget",
+                "pages": [
+                  "Docs/Integrations/chat-widget/chat-widget-overview",
+                  "Docs/Integrations/chat-widget/html-implementation",
+                  "Docs/Integrations/chat-widget/single-page-application-implementation", 
+                  "Docs/Integrations/chat-widget/finding-template-id",
+                  "Docs/Integrations/chat-widget/configure-widget",
+                  "Docs/Integrations/chat-widget/variable-naming",
+                  "Docs/Integrations/chat-widget/implementation-example",
+                  "Docs/Integrations/chat-widget/adding-widget-to-site",
+                  "Docs/Integrations/chat-widget/troubleshooting"
+                ]
+              },
+              {
+                "group": "Headless Agent",
+                "pages": [
+                  "Docs/Integrations/headless-agent/headless-agent-overview",
+                  "Docs/Integrations/headless-agent/finding-your-agent-template-id",
+                  {
+                    "group": "Service Endpoints",
+                    "pages": [
+                      "Docs/Integrations/headless-agent/service-endpoints/service-endpoints-overview",
+                      "Docs/Integrations/headless-agent/service-endpoints/initiate-a-session",
+                      "Docs/Integrations/headless-agent/service-endpoints/receive-a-message",
+                      "Docs/Integrations/headless-agent/service-endpoints/close-a-session"
+                    ]
+                  },
+                  {
+                    "group": "Client Endpoints",
+                    "pages": [
+                      "Docs/Integrations/headless-agent/client-endpoints/client-endpoints-overview",
+                      "Docs/Integrations/headless-agent/client-endpoints/send-message",
+                      "Docs/Integrations/headless-agent/client-endpoints/escalate-ticket"
+                    ]
+                  },
+                  {
+                    "group": "REST Endpoints",
+                    "pages": [
+                      "Docs/Integrations/headless-agent/rest-endpoints/rest-endpoints-overview",
+                      "Docs/Integrations/headless-agent/rest-endpoints/initiate-session",
+                      "Docs/Integrations/headless-agent/rest-endpoints/send-message",
+                      "Docs/Integrations/headless-agent/rest-endpoints/close-session",
+                      "Docs/Integrations/headless-agent/rest-endpoints/summarize-session"
+                    ]
+                  },
+                  "Docs/Integrations/headless-agent/message-types"
+                ]
+              },
+              {
+                "group": "Webhook Events and Payloads",
+                "pages": [
+                  "Docs/Integrations/webhook-events-and-payloads/webhook-events-payloads-overview",
+                  "Docs/Integrations/webhook-events-and-payloads/call-finished",
+                  "Docs/Integrations/webhook-events-and-payloads/chat-finished"
+                ]
+              },
+              {
+                "group": "AI Concierge SDK",
+                "pages": [
+                  "Docs/Integrations/ai-concierge/overview",
+                  "Docs/Integrations/ai-concierge/ios",
+                  "Docs/Integrations/ai-concierge/android",
+                  "Docs/Integrations/ai-concierge/react-native-example",
+                  "Docs/Integrations/ai-concierge/prerequisites",
+                  "Docs/Integrations/ai-concierge/session-tokens"
+                ]
+              },
+              "Docs/Integrations/events",
+              "Docs/Integrations/external-telephony",
+              "Docs/Integrations/translation-agent",
+              "Docs/Integrations/salesforce-email-agent"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "API-references/Introduction",
+              "API-references/Authentication-Security"
+            ]
+          },
+          {
+            "group": "Call Management",
+            "pages": [
+              {
+                "group": "Get Call",
+                "pages": [
+                  "API-references/get-call/get-call-overview",
+                  "API-references/get-call/by-call-id",
+                  "API-references/get-call/by-external-conversation-id",
+                  "API-references/get-call/by-phone-number",
+                  "API-references/get-call/simplified-call"
+                ]
+              },
+              "API-references/call-initialization",
+              "API-references/outbound-calls"
+            ]
+          },
+          {
+            "group": "Litmus (Beta)",
+            "pages": [
+              "API-references/litmus/start-session",
+              "API-references/litmus/run-step",
+              "API-references/litmus/end-session"
+            ]
+          },
+          {
+            "group": "Utilities",
+            "pages": [
+              "API-references/bootstrap"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "logo": {
+    "light": "/logo/light-mode.svg",
+    "dark": "/logo/dark-mode.svg"
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Contact Us",
+        "href": "mailto:support@gigaml.com"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Console",
+      "href": "https://console.giga.ai"
+    }
+  },
+  "footer": {
+    "socials": {
+      "website": "https://gigaml.com",
+      "linkedin": "https://www.linkedin.com/company/gigaml"
+    }
+  }
+}

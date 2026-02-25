@@ -1,0 +1,86 @@
+openapi: 3.0.3
+info:
+  title: Local BetterStack Uptime Mock
+  version: 0.1.0
+servers:
+  - url: http://localhost:4020
+paths:
+  /api/v2/monitors:
+    get:
+      summary: List monitors
+      responses:
+        '200':
+          description: Monitors list
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                data:
+                  - id: "monitor-1"
+                    type: monitor
+                    attributes:
+                      pronounceable_name: "API"
+                      url: "http://giga-support:8000/health"
+                      status: up
+                      last_checked_at: "2026-02-17T10:00:00.000Z"
+                  - id: "monitor-2"
+                    type: monitor
+                    attributes:
+                      pronounceable_name: "Agents"
+                      url: "http://agents-api:8080/docs"
+                      status: validating
+                      last_checked_at: "2026-02-17T10:00:00.000Z"
+  /api/v2/monitors/{monitor_id}:
+    get:
+      summary: Get monitor details
+      parameters:
+        - name: monitor_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Monitor details
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                data:
+                  id: "monitor-1"
+                  type: monitor
+                  attributes:
+                    pronounceable_name: "API"
+                    url: "http://giga-support:8000/health"
+                    status: up
+                    last_checked_at: "2026-02-17T10:00:00.000Z"
+  /api/v2/monitors/{monitor_id}/incidents:
+    get:
+      summary: Get incidents for a monitor
+      parameters:
+        - name: monitor_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Incident list for time range
+          content:
+            application/json:
+              schema:
+                type: object
+              example:
+                data: []

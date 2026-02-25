@@ -1,0 +1,61 @@
+version: v2
+name: preview-trillions
+services:
+- name: agents
+  run: ./agents/start.sh
+  type: web
+  instances: 1
+  cpuCores: 0.88
+  ramMegabytes: 3700
+  terminationGracePeriodSeconds: 30
+  port: 8080
+  domains:
+  - name: $$BRANCH.agents-preview.gigaml.net
+  sleep: false
+  serviceMeshEnabled: false
+- name: giga-support
+  run: ./giga_support/start.sh
+  type: web
+  instances: 1
+  cpuCores: 0.88
+  ramMegabytes: 3700
+  terminationGracePeriodSeconds: 30
+  port: 8000
+  domains:
+  - name: $$BRANCH.backend-preview.gigaml.net
+  sleep: false
+  serviceMeshEnabled: false
+- name: jobs
+  run: ./jobs/start.sh
+  type: web
+  instances: 1
+  cpuCores: 0.88
+  ramMegabytes: 3700
+  terminationGracePeriodSeconds: 30
+  port: 8081
+  domains:
+  - name: $$BRANCH.jobs-preview.gigaml.net
+  sleep: false
+  serviceMeshEnabled: false
+- name: livekit-worker
+  run: ./agents/start-livekit.sh
+  type: worker
+  instances: 1
+  cpuCores: 0.88
+  ramMegabytes: 5000
+  terminationGracePeriodSeconds: 30
+  sleep: false
+  serviceMeshEnabled: false
+build:
+  context: ./
+  method: docker
+  dockerfile: ./Dockerfile
+env:
+  AGENTS_BACKEND_URL: https://$$BRANCH.agents-preview.gigaml.net
+  AGENTS_INTERNAL_URL: https://$$BRANCH.agents-preview.gigaml.net
+  AZURE_POSTGRESQL_CONNECTIONSTRING: dbname=postgres host=postgres-postgres-hl.$$BRANCH.svc.cluster.local user=postgres password=postgres
+  JOBS_URL: https://$$BRANCH.jobs-preview.gigaml.net
+  POLICY_BACKEND_URL: https://$$BRANCH.backend-preview.gigaml.net
+envGroups:
+- preview
+deploymentStrategy: {}

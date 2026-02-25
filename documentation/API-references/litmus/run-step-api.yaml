@@ -1,0 +1,123 @@
+openapi: 3.0.0
+info:
+  title: Giga Litmus Run Step API (Beta)
+  description: Send one or more user messages to an active Litmus session.
+  version: 0.1.0
+
+servers:
+  - url: https://api.gigaml.com
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Message:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [user, assistant, tool, system]
+        content:
+          oneOf:
+            - type: string
+            - type: array
+              items: { type: object }
+      required: [role]
+    RunStepRequest:
+      type: object
+      properties:
+        session_id:
+          type: string
+          example: "litmus_0a1b2c3d4e5f6a7b8c9d"
+        user_messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+          description: New user messages to process for this step
+        tool_response_map_updates:
+          type: object
+          additionalProperties: {}
+          description: |
+            Optional updates to merge with the session's existing tool response map.
+
+            This allows you to dynamically change canned tool responses during a session
+            without restarting it. The updates are merged with the existing map using
+            standard dictionary update semantics (new keys are added, existing keys are overwritten).
+
+            Key format: `<function_name>(<sorted_json_arguments>)`.
+            The JSON inside the parentheses must have keys sorted alphabetically.
+
+            Each value should be the tool's stubbed response with:
+            - `content`: string or structured array of content parts
+            - `variable_store`: optional JSON string of variable-store updates
+
+            Example: `{"search_docs({\"query\":\"new query\"})": {"content": "New response"}}`
+
+            The merged map persists in the session and affects all subsequent run-step calls.
+      required: [session_id, user_messages]
+    RunStepResponse:
+      type: object
+      properties:
+        assistant_messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+        variable_store_updates:
+          type: object
+          additionalProperties: true
+        conversation_terminated:
+          type: boolean
+
+paths:
+  /litmus/run-step:
+    post:
+      tags: [Litmus]
+      summary: Run step (Beta)
+      description: |
+        Sends user messages to the active session and returns assistant messages.
+
+        Optionally, you can include `tool_response_map_updates` to dynamically update
+        canned tool responses mid-session. These updates are merged with the existing
+        tool response map and persist for all subsequent steps in the session.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RunStepRequest'
+            examples:
+              basic:
+                summary: Basic run-step without updates
+                value:
+                  session_id: "litmus_0a1b2c3d4e5f6a7b8c9d"
+                  user_messages:
+                    - role: user
+                      content: "What is the refund policy?"
+              with_tool_updates:
+                summary: Run-step with tool response map updates
+                value:
+                  session_id: "litmus_0a1b2c3d4e5f6a7b8c9d"
+                  user_messages:
+                    - role: user
+                      content: "Search for the updated pricing info"
+                  tool_response_map_updates:
+                    "search_docs({\"query\":\"pricing\"})":
+                      content: "Premium plan now costs $99/month (updated Jan 2024)"
+                      variable_store: '{"pricing_tier":"premium","last_updated":"2024-01"}'
+      responses:
+        '200':
+          description: Step processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunStepResponse'
+        '401':
+          description: Unauthorized
+        '410':
+          description: Session not found or expired
+        '500':
+          description: Server error

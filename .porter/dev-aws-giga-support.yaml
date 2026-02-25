@@ -1,0 +1,31 @@
+version: v2
+name: giga-support
+services:
+  - name: web
+    run: ./start.sh
+    type: web
+    instances: 1
+    cpuCores: 2
+    ramMegabytes: 8192
+    terminationGracePeriodSeconds: 30
+    port: 8000
+    domains:
+      - name: giga-support.dev-aws-porter.giga.ai
+    healthCheck:
+      enabled: true
+      httpPath: /health
+      timeoutSeconds: 15
+      initialDelaySeconds: 30
+    sleep: false
+predeploy:
+  run: ./migrate.sh
+  cpuCores: 0.4
+  ramMegabytes: 1024
+  terminationGracePeriodSeconds: 0
+  timeoutSeconds: 3600
+build:
+  context: ./
+  method: docker
+  dockerfile: ./giga_support/Dockerfile
+envGroups:
+  - dev

@@ -1,0 +1,1 @@
+../../../giga_support/tests/git_sync/fixture_defaults.py
